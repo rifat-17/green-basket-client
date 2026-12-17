@@ -17,6 +17,16 @@ export interface RegistrationFieldErrors {
   password?: string;
 }
 
+export interface LoginFormValues {
+  email: string;
+  password: string;
+}
+
+export interface LoginFieldErrors {
+  email?: string;
+  password?: string;
+}
+
 export interface PasswordValidationResult {
   isValid: boolean;
   hasMinLength: boolean;
@@ -88,4 +98,44 @@ export function validateRegistrationForm(
   }
 
   return errors;
+}
+
+export function validateLoginForm(values: LoginFormValues): LoginFieldErrors {
+  const errors: LoginFieldErrors = {};
+
+  const trimmedEmail = values.email.trim();
+  if (!trimmedEmail) {
+    errors.email = "Please enter your email address.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    errors.email = "Please enter a valid email address.";
+  }
+
+  if (!values.password) {
+    errors.password = "Please enter your password.";
+  }
+
+  return errors;
+}
+
+/**
+ * Validates that a callbackUrl is a safe internal relative path,
+ * preventing open redirects to external origins or protocol-relative URLs.
+ */
+export function getSafeCallbackUrl(
+  rawCallbackUrl: string | string[] | null | undefined
+): string | null {
+  const value = Array.isArray(rawCallbackUrl)
+    ? rawCallbackUrl[0]
+    : rawCallbackUrl;
+
+  if (typeof value !== "string") return null;
+
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("/")) return null;
+  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return null;
+  if (trimmed.includes("://") || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+    return null;
+  }
+
+  return trimmed;
 }

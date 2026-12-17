@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
+import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/context/cart-context";
 
 const dmSans = DM_Sans({
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
+          <Toaster richColors position="top-right" />
         </CartProvider>
       </body>
     </html>

@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle,
   Check,
   Eye,
   EyeOff,
@@ -15,9 +14,9 @@ import {
   Mail,
   Store,
   User,
-  X,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -60,7 +59,6 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<RegistrationFieldErrors>({});
-  const [toastError, setToastError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const passwordStatus = validatePassword(password);
@@ -75,7 +73,6 @@ export function RegisterForm() {
     event.preventDefault();
     if (isSubmitting) return;
 
-    setToastError(null);
     const errors = validateRegistrationForm({
       name,
       email,
@@ -102,16 +99,17 @@ export function RegisterForm() {
       });
 
       if (error) {
-        setToastError(
+        toast.error(
           error.message || "Unable to create your account. Please try again."
         );
         return;
       }
 
+      toast.success("Account created! Please sign in.");
       router.push("/login");
       router.refresh();
     } catch (err) {
-      setToastError(
+      toast.error(
         err instanceof Error
           ? err.message
           : "Something went wrong during registration. Please try again."
@@ -141,34 +139,6 @@ export function RegisterForm() {
           </p>
         </div>
       </div>
-
-      {/* Toast-style error notification */}
-      <AnimatePresence>
-        {toastError && (
-          <motion.div
-            role="alert"
-            aria-live="assertive"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: shouldReduceMotion ? 0.12 : 0.2 }}
-            className="mt-5 flex items-start justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{toastError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setToastError(null)}
-              aria-label="Dismiss error notification"
-              className="rounded-md p-0.5 text-destructive/80 transition-colors hover:bg-destructive/10 hover:text-destructive"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
         {/* Name */}

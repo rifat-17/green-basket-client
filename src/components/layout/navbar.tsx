@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { CartLink, getSafeCartCount } from "@/components/layout/cart-link"
 import { MobileMenu, type MobileNavLink } from "@/components/layout/mobile-menu"
 import { ProfileMenu, type NavbarUser } from "@/components/layout/profile-menu"
+import { useCart } from "@/context/cart-context"
 import { authClient, useSession } from "@/lib/auth-client"
 import { isDashboardRoute, isRouteActive } from "@/lib/navigation"
 import { getDashboardRoute, normalizeUserRole } from "@/lib/roles"
@@ -48,15 +49,16 @@ function Brand() {
   )
 }
 
-export function Navbar({ cartCount = 0 }: NavbarProps) {
+export function Navbar({ cartCount }: NavbarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { data: session, isPending } = useSession()
+  const { totalCount } = useCart()
 
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null)
   const [isSigningOut, setIsSigningOut] = useState(false)
 
-  const safeCartCount = getSafeCartCount(cartCount)
+  const safeCartCount = getSafeCartCount(cartCount ?? totalCount)
   const sessionUser = session?.user ?? null
   const user: NavbarUser | null = sessionUser
     ? { name: sessionUser.name, email: sessionUser.email, image: sessionUser.image }

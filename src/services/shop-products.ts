@@ -40,6 +40,12 @@ export async function fetchShopProducts({
   );
 }
 
+export async function fetchShopProductById(
+  id: string
+): Promise<Product | null> {
+  return SHOP_PRODUCTS.find((product) => product.id === id) ?? null;
+}
+
 export function getShopCategories(): readonly string[] {
   return SHOP_CATEGORIES;
 }

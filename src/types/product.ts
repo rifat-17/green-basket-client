@@ -1,13 +1,20 @@
+export interface ProductStoreInfo {
+  name: string;
+  location: string;
+}
+
 export interface Product {
   id: string;
   name: string;
   category: string;
+  description?: string;
   unit: string;
   price: number;
   discountPercentage?: number;
   isAvailable: boolean;
   image: string;
   imageAlt: string;
+  store?: ProductStoreInfo;
 }
 
 export function getDiscountedPrice(

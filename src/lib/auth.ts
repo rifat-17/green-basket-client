@@ -7,6 +7,35 @@ const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db('greenBasket');
 
 export const auth = betterAuth({
+    user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                required: false,
+                defaultValue: "CUSTOMER",
+                input: true,
+            },
+        },
+    },
+    databaseHooks: {
+        user: {
+            create: {
+                before: async (user) => {
+                    const requestedRole = (user as { role?: unknown }).role;
+                    const safeRole =
+                        requestedRole === "STORE_MANAGER"
+                            ? "STORE_MANAGER"
+                            : "CUSTOMER";
+                    return {
+                        data: {
+                            ...user,
+                            role: safeRole,
+                        },
+                    };
+                },
+            },
+        },
+    },
     emailAndPassword: {
         enabled: true,
         minPasswordLength: 6,

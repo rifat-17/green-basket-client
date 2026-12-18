@@ -25,6 +25,7 @@ import {
   type RegistrationFieldErrors,
   type RegistrationRole,
 } from "@/lib/auth-validation";
+import { getDashboardRoute } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 const ROLE_OPTIONS: Array<{
@@ -91,10 +92,11 @@ export function RegisterForm() {
 
     try {
       const trimmedPhotoUrl = photoUrl.trim();
-      const { error } = await authClient.signUp.email({
+      const { data, error } = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
+        role,
         ...(trimmedPhotoUrl ? { image: trimmedPhotoUrl } : {}),
       });
 
@@ -105,8 +107,15 @@ export function RegisterForm() {
         return;
       }
 
-      toast.success("Account created! Please sign in.");
-      router.push("/login");
+      const sessionResponse = await authClient.getSession();
+      const authenticatedUser =
+        sessionResponse.data?.user ?? data?.user ?? null;
+      const resolvedRole = authenticatedUser
+        ? (authenticatedUser as { role?: unknown }).role
+        : role;
+
+      toast.success("Account created! Redirecting to your dashboard.");
+      router.replace(getDashboardRoute(resolvedRole));
       router.refresh();
     } catch (err) {
       toast.error(

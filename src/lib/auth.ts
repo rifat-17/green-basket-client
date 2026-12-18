@@ -1,10 +1,13 @@
 
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
 const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db('greenBasket');
+
+const authBaseUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
 
 export const auth = betterAuth({
     user: {
@@ -51,4 +54,13 @@ export const auth = betterAuth({
     database: mongodbAdapter(db, {
         client,
     }),
+
+    plugins: [
+        jwt({
+            jwt: {
+                issuer: authBaseUrl,
+                audience: authBaseUrl,
+            },
+        }),
+    ],
 });

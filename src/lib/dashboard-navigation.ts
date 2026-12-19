@@ -1,5 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { Home, LayoutDashboard, PackagePlus, Store } from "lucide-react";
+import {
+  Home,
+  LayoutDashboard,
+  PackagePlus,
+  Store,
+  Warehouse,
+} from "lucide-react";
 import { DASHBOARD_ROUTES, type UserRole } from "@/lib/roles";
 
 export interface DashboardNavItem {
@@ -42,11 +48,18 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
   ];
 
   if (role === "STORE_MANAGER") {
-    items.push({
-      label: "Add Product",
-      href: "/dashboard/store-manager/add-product",
-      icon: PackagePlus,
-    });
+    items.push(
+      {
+        label: "My Store",
+        href: "/dashboard/store-manager/my-store",
+        icon: Warehouse,
+      },
+      {
+        label: "Add Product",
+        href: "/dashboard/store-manager/add-product",
+        icon: PackagePlus,
+      }
+    );
   }
 
   items.push(

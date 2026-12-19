@@ -8,7 +8,7 @@ export interface CreateProductInput {
   stockQuantity: string;
 }
 
-export interface CreatedProduct {
+export interface StoreProduct {
   _id: string;
   name: string;
   description: string;
@@ -25,4 +25,20 @@ export interface CreatedProduct {
   availability: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export type CreatedProduct = StoreProduct;
+
+export interface ProductsPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface MyProductsResponse {
+  products: StoreProduct[];
+  pagination: ProductsPagination;
 }

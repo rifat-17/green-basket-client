@@ -1,7 +1,8 @@
-import { apiPost } from "@/lib/api-client";
+import { apiGet, apiPost } from "@/lib/api-client";
 import type {
   CreatedProduct,
   CreateProductInput,
+  MyProductsResponse,
 } from "@/types/store-manager/products/product";
 
 /**
@@ -30,4 +31,28 @@ export function createProduct(
 
   // api-client sends FormData as-is so the browser sets the multipart boundary.
   return apiPost<CreatedProduct>("/products", formData);
+}
+
+export interface FetchMyProductsParams {
+  page?: number;
+  limit?: number;
+  signal?: AbortSignal;
+}
+
+/**
+ * Fetches the signed-in store manager's store products with pagination.
+ */
+export function fetchMyProducts({
+  page = 1,
+  limit = 8,
+  signal,
+}: FetchMyProductsParams = {}): Promise<MyProductsResponse> {
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  return apiGet<MyProductsResponse>(`/products/my-products?${query.toString()}`, {
+    signal,
+  });
 }

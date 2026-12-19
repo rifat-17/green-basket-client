@@ -3,6 +3,7 @@ import {
   Home,
   LayoutDashboard,
   PackagePlus,
+  ShoppingCart,
   Store,
   Warehouse,
 } from "lucide-react";
@@ -13,6 +14,7 @@ export interface DashboardNavItem {
   href: string;
   icon: LucideIcon;
   exact?: boolean;
+  showCartCount?: boolean;
 }
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -46,6 +48,15 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
       exact: true,
     },
   ];
+
+  if (role === "CUSTOMER") {
+    items.push({
+      label: "My Cart",
+      href: "/dashboard/customer/cart",
+      icon: ShoppingCart,
+      showCartCount: true,
+    });
+  }
 
   if (role === "STORE_MANAGER") {
     items.push(

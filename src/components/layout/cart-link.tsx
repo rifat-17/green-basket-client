@@ -26,7 +26,7 @@ export function CartLink({ count = 0, className, onNavigate }: CartLinkProps) {
 
   return (
     <Link
-      href="/cart"
+      href="/dashboard/customer/cart"
       aria-label={`Cart, ${itemLabel}`}
       onClick={onNavigate}
       className={cn(

@@ -337,7 +337,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   </span>
                   {feedback.type === "success" && (
                     <Link
-                      href="/cart"
+                      href="/dashboard/customer/cart"
                       className="font-semibold underline underline-offset-4 hover:text-charcoal"
                     >
                       View Cart

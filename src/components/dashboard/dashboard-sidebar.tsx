@@ -4,6 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Leaf, Loader2, LogOut } from "lucide-react";
 import {
+  formatCartCount,
+  getSafeCartCount,
+} from "@/components/layout/cart-link";
+import { useCart } from "@/context/cart-context";
+import {
   getDashboardNavItems,
   getRoleLabel,
 } from "@/lib/dashboard-navigation";
@@ -27,6 +32,8 @@ export function DashboardSidebarContent({
   const pathname = usePathname();
   const navItems = getDashboardNavItems(role);
   const roleLabel = getRoleLabel(role);
+  const { totalCount } = useCart();
+  const safeCartCount = getSafeCartCount(totalCount);
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -63,6 +70,13 @@ export function DashboardSidebarContent({
             ? pathname === item.href
             : isRouteActive(pathname, item.href);
           const Icon = item.icon;
+          const showCartCount = item.showCartCount === true;
+          const cartLabel =
+            showCartCount && safeCartCount > 0
+              ? `${item.label}, ${safeCartCount} ${
+                  safeCartCount === 1 ? "item" : "items"
+                }`
+              : undefined;
 
           return (
             <Link
@@ -70,6 +84,7 @@ export function DashboardSidebarContent({
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
+              aria-label={cartLabel}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 active
@@ -79,6 +94,14 @@ export function DashboardSidebarContent({
             >
               <Icon className="size-4.5 shrink-0" aria-hidden="true" />
               <span>{item.label}</span>
+              {showCartCount && safeCartCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-lime px-1 text-[11px] leading-none font-bold text-forest tabular-nums"
+                >
+                  {formatCartCount(safeCartCount)}
+                </span>
+              )}
             </Link>
           );
         })}

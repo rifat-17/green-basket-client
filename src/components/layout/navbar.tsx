@@ -80,7 +80,7 @@ export function Navbar({ cartCount }: NavbarProps) {
     ...(user
       ? [{ label: "Dashboard", href: dashboardHref, icon: LayoutDashboard, active: isDashboardRoute(pathname) }]
       : []),
-    { label: "Cart", href: "/cart", icon: ShoppingCart, active: isRouteActive(pathname, "/cart"), badge: safeCartCount },
+    { label: "Cart", href: "/dashboard/customer/cart", icon: ShoppingCart, active: isRouteActive(pathname, "/dashboard/customer/cart"), badge: safeCartCount },
   ]
 
   const isMobileOpen = mobileOpenPath === pathname

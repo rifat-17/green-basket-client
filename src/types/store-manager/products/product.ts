@@ -8,6 +8,8 @@ export interface CreateProductInput {
   stockQuantity: string;
 }
 
+export type UpdateProductInput = CreateProductInput;
+
 export interface StoreProduct {
   _id: string;
   name: string;

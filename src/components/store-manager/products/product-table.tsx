@@ -58,13 +58,20 @@ function AvailabilityBadge({ available }: { available: boolean }) {
   );
 }
 
-function ProductActions({ product }: { product: StoreProduct }) {
+function ProductActions({
+  product,
+  onEdit,
+}: {
+  product: StoreProduct;
+  onEdit: (product: StoreProduct) => void;
+}) {
   return (
     <div className="flex items-center justify-end gap-2">
       <Button
         type="button"
         variant="outline"
         size="sm"
+        onClick={() => onEdit(product)}
         aria-label={`Edit ${product.name}`}
         className="rounded-full border-forest/20 text-forest hover:border-forest/40 hover:bg-forest/5"
       >
@@ -95,9 +102,13 @@ function CategoryBadge({ category }: { category: string }) {
 
 export interface ProductTableProps {
   products: StoreProduct[];
+  onEditProduct: (product: StoreProduct) => void;
 }
 
-export function ProductTable({ products }: ProductTableProps) {
+export function ProductTable({
+  products,
+  onEditProduct,
+}: ProductTableProps) {
   return (
     <>
       {/* Desktop table */}
@@ -168,7 +179,10 @@ export function ProductTable({ products }: ProductTableProps) {
                     <AvailabilityBadge available={product.availability} />
                   </td>
                   <td className="px-5 py-3.5">
-                    <ProductActions product={product} />
+                    <ProductActions
+                      product={product}
+                      onEdit={onEditProduct}
+                    />
                   </td>
                 </tr>
               ))}
@@ -218,7 +232,7 @@ export function ProductTable({ products }: ProductTableProps) {
                   {product.stockQuantity}
                 </span>
               </span>
-              <ProductActions product={product} />
+              <ProductActions product={product} onEdit={onEditProduct} />
             </div>
           </article>
         ))}

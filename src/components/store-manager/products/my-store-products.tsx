@@ -8,7 +8,9 @@ import {
   PackageOpen,
   Plus,
 } from "lucide-react";
+import { toast } from "sonner";
 import { ProductErrorState } from "@/components/shop/product-states";
+import { EditProductDialog } from "@/components/store-manager/products/edit-product-dialog";
 import { ProductTable } from "@/components/store-manager/products/product-table";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -153,6 +155,9 @@ export function MyStoreProducts() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [reloadToken, setReloadToken] = useState(0);
+  const [editingProduct, setEditingProduct] = useState<StoreProduct | null>(
+    null
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -198,12 +203,26 @@ export function MyStoreProducts() {
     setPage(nextPage);
   }, []);
 
-  if (status === "loading") {
-    return <ProductsTableSkeleton />;
-  }
+  const handleEditProduct = useCallback((product: StoreProduct) => {
+    setEditingProduct(product);
+  }, []);
 
-  if (status === "error") {
-    return (
+  const handleCloseEdit = useCallback(() => {
+    setEditingProduct(null);
+  }, []);
+
+  const handleProductUpdated = useCallback((updatedProduct: StoreProduct) => {
+    setEditingProduct(null);
+    toast.success(`${updatedProduct.name} was updated successfully.`);
+    setReloadToken((token) => token + 1);
+  }, []);
+
+  let content;
+
+  if (status === "loading") {
+    content = <ProductsTableSkeleton />;
+  } else if (status === "error") {
+    content = (
       <ProductErrorState
         message={
           errorMessage ??
@@ -212,21 +231,36 @@ export function MyStoreProducts() {
         onRetry={handleRetry}
       />
     );
-  }
-
-  if (products.length === 0) {
-    return <EmptyProductsState />;
+  } else if (products.length === 0) {
+    content = <EmptyProductsState />;
+  } else {
+    content = (
+      <div className="space-y-5">
+        <ProductTable
+          products={products}
+          onEditProduct={handleEditProduct}
+        />
+        {pagination && (
+          <ProductsPagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+          />
+        )}
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-5">
-      <ProductTable products={products} />
-      {pagination && (
-        <ProductsPagination
-          pagination={pagination}
-          onPageChange={handlePageChange}
+    <>
+      {content}
+      {editingProduct && (
+        <EditProductDialog
+          key={editingProduct._id}
+          product={editingProduct}
+          onClose={handleCloseEdit}
+          onUpdated={handleProductUpdated}
         />
       )}
-    </div>
+    </>
   );
 }

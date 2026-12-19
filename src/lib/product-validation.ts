@@ -66,9 +66,14 @@ export function validateImageFile(file: File | null): string | undefined {
   return undefined;
 }
 
+export interface ValidateProductFormOptions {
+  requireImage?: boolean;
+}
+
 export function validateProductForm(
   values: ProductFormValues,
-  imageFile: File | null
+  imageFile: File | null,
+  options: ValidateProductFormOptions = {}
 ): ProductFormFieldErrors {
   const errors: ProductFormFieldErrors = {};
 
@@ -119,9 +124,17 @@ export function validateProductForm(
     errors.stockQuantity = "Stock quantity must be a non-negative whole number.";
   }
 
-  const imageError = validateImageFile(imageFile);
-  if (imageError) {
-    errors.image = imageError;
+  const { requireImage = true } = options;
+  if (requireImage) {
+    const imageError = validateImageFile(imageFile);
+    if (imageError) {
+      errors.image = imageError;
+    }
+  } else if (imageFile) {
+    const imageError = validateImageFile(imageFile);
+    if (imageError) {
+      errors.image = imageError;
+    }
   }
 
   return errors;

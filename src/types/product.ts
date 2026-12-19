@@ -10,6 +10,7 @@ export interface Product {
   description?: string;
   unit: string;
   price: number;
+  discountedPrice?: number;
   discountPercentage?: number;
   isAvailable: boolean;
   image: string;
@@ -19,8 +20,17 @@ export interface Product {
 
 export function getDiscountedPrice(
   price: number,
-  discountPercentage?: number
+  discountPercentage?: number,
+  discountedPrice?: number
 ): number {
+  if (
+    typeof discountedPrice === "number" &&
+    discountedPrice > 0 &&
+    discountedPrice < price
+  ) {
+    return discountedPrice;
+  }
+
   if (!discountPercentage || discountPercentage <= 0) {
     return price;
   }

@@ -43,7 +43,8 @@ export function ProductDetails({ product }: ProductDetailsProps) {
     product.discountPercentage > 0;
   const finalPrice = getDiscountedPrice(
     product.price,
-    product.discountPercentage
+    product.discountPercentage,
+    product.discountedPrice
   );
   const existingCartItem = items.find((item) => item.productId === product.id);
 

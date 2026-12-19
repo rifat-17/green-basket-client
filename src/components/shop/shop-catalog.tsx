@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CategoryFilter } from "@/components/shop/category-filter";
 import { ProductCard } from "@/components/shop/product-card";
 import {
@@ -8,19 +8,35 @@ import {
   ProductErrorState,
   ProductGridSkeleton,
 } from "@/components/shop/product-states";
-import {
-  fetchShopProducts,
-  getShopCategories,
-} from "@/services/shop-products";
+import { fetchShopProducts } from "@/services/shop-products";
 import type { Product } from "@/types/product";
 
 export function ShopCatalog() {
-  const categories = getShopCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState<number>(0);
+
+  const categories = useMemo(() => {
+    const names = Array.from(
+      new Set(products.map((product) => product.category))
+    ).sort((a, b) => a.localeCompare(b));
+
+    return ["All", ...names];
+  }, [products]);
+
+  const visibleProducts = useMemo(() => {
+    if (selectedCategory === "All") {
+      return products;
+    }
+
+    const selected = selectedCategory.toLowerCase();
+
+    return products.filter(
+      (product) => product.category.toLowerCase() === selected
+    );
+  }, [products, selectedCategory]);
 
   const handleSelectCategory = useCallback((category: string) => {
     setSelectedCategory(category);
@@ -38,7 +54,6 @@ export function ShopCatalog() {
       setError(null);
       try {
         const items = await fetchShopProducts({
-          category: selectedCategory,
           signal: controller.signal,
         });
         setProducts(items);
@@ -61,7 +76,7 @@ export function ShopCatalog() {
     void loadProducts();
 
     return () => controller.abort();
-  }, [selectedCategory, reloadToken]);
+  }, [reloadToken]);
 
   return (
     <div className="space-y-8">
@@ -77,14 +92,14 @@ export function ShopCatalog() {
         <ProductGridSkeleton />
       ) : error ? (
         <ProductErrorState message={error} onRetry={handleRetry} />
-      ) : products.length === 0 ? (
+      ) : visibleProducts.length === 0 ? (
         <ProductEmptyState
           selectedCategory={selectedCategory}
           onResetCategory={() => handleSelectCategory("All")}
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product, index) => (
+          {visibleProducts.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>

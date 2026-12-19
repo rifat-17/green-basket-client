@@ -4,6 +4,7 @@ export interface CartItem {
   category: string;
   unit: string;
   price: number;
+  discountedPrice?: number;
   discountPercentage?: number;
   image: string;
   imageAlt: string;

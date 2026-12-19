@@ -62,6 +62,7 @@ export function upsertCartItem(
         category: product.category,
         unit: product.unit,
         price: product.price,
+        discountedPrice: product.discountedPrice,
         discountPercentage: product.discountPercentage,
         image: product.image,
         imageAlt: product.imageAlt,

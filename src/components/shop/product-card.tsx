@@ -24,7 +24,8 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
     product.discountPercentage > 0;
   const finalPrice = getDiscountedPrice(
     product.price,
-    product.discountPercentage
+    product.discountPercentage,
+    product.discountedPrice
   );
 
   return (

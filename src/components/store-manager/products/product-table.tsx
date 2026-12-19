@@ -61,9 +61,11 @@ function AvailabilityBadge({ available }: { available: boolean }) {
 function ProductActions({
   product,
   onEdit,
+  onDelete,
 }: {
   product: StoreProduct;
   onEdit: (product: StoreProduct) => void;
+  onDelete: (product: StoreProduct) => void;
 }) {
   return (
     <div className="flex items-center justify-end gap-2">
@@ -82,6 +84,7 @@ function ProductActions({
         type="button"
         variant="destructive"
         size="sm"
+        onClick={() => onDelete(product)}
         aria-label={`Delete ${product.name}`}
         className="rounded-full"
       >
@@ -103,11 +106,13 @@ function CategoryBadge({ category }: { category: string }) {
 export interface ProductTableProps {
   products: StoreProduct[];
   onEditProduct: (product: StoreProduct) => void;
+  onDeleteProduct: (product: StoreProduct) => void;
 }
 
 export function ProductTable({
   products,
   onEditProduct,
+  onDeleteProduct,
 }: ProductTableProps) {
   return (
     <>
@@ -182,6 +187,7 @@ export function ProductTable({
                     <ProductActions
                       product={product}
                       onEdit={onEditProduct}
+                      onDelete={onDeleteProduct}
                     />
                   </td>
                 </tr>
@@ -232,7 +238,11 @@ export function ProductTable({
                   {product.stockQuantity}
                 </span>
               </span>
-              <ProductActions product={product} onEdit={onEditProduct} />
+              <ProductActions
+                product={product}
+                onEdit={onEditProduct}
+                onDelete={onDeleteProduct}
+              />
             </div>
           </article>
         ))}

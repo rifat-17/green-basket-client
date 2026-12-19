@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost } from "@/lib/api-client";
+import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client";
 import type {
   CreatedProduct,
   CreateProductInput,
@@ -88,4 +88,11 @@ export function updateProduct(
     `/products/${encodeURIComponent(productId)}`,
     formData
   );
+}
+
+/**
+ * Deletes a product owned by the signed-in store manager.
+ */
+export function deleteProduct(productId: string): Promise<StoreProduct> {
+  return apiDelete<StoreProduct>(`/products/${encodeURIComponent(productId)}`);
 }

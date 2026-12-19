@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ProductErrorState } from "@/components/shop/product-states";
+import { DeleteProductDialog } from "@/components/store-manager/products/delete-product-dialog";
 import { EditProductDialog } from "@/components/store-manager/products/edit-product-dialog";
 import { ProductTable } from "@/components/store-manager/products/product-table";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -158,6 +159,8 @@ export function MyStoreProducts() {
   const [editingProduct, setEditingProduct] = useState<StoreProduct | null>(
     null
   );
+  const [deletingProduct, setDeletingProduct] =
+    useState<StoreProduct | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -217,6 +220,30 @@ export function MyStoreProducts() {
     setReloadToken((token) => token + 1);
   }, []);
 
+  const handleDeleteProduct = useCallback((product: StoreProduct) => {
+    setDeletingProduct(product);
+  }, []);
+
+  const handleCloseDelete = useCallback(() => {
+    setDeletingProduct(null);
+  }, []);
+
+  const handleProductDeleted = useCallback(
+    (deletedProduct: StoreProduct) => {
+      const wasLastOnPage = products.length === 1 && page > 1;
+
+      setDeletingProduct(null);
+      toast.success(`${deletedProduct.name} was deleted successfully.`);
+
+      if (wasLastOnPage) {
+        setPage((current) => Math.max(1, current - 1));
+      } else {
+        setReloadToken((token) => token + 1);
+      }
+    },
+    [page, products.length]
+  );
+
   let content;
 
   if (status === "loading") {
@@ -239,6 +266,7 @@ export function MyStoreProducts() {
         <ProductTable
           products={products}
           onEditProduct={handleEditProduct}
+          onDeleteProduct={handleDeleteProduct}
         />
         {pagination && (
           <ProductsPagination
@@ -259,6 +287,14 @@ export function MyStoreProducts() {
           product={editingProduct}
           onClose={handleCloseEdit}
           onUpdated={handleProductUpdated}
+        />
+      )}
+      {deletingProduct && (
+        <DeleteProductDialog
+          key={deletingProduct._id}
+          product={deletingProduct}
+          onClose={handleCloseDelete}
+          onDeleted={handleProductDeleted}
         />
       )}
     </>

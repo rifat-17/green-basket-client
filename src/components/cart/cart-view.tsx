@@ -62,9 +62,13 @@ function getItemAvailability(item: CartItem): ItemAvailability {
   const isOutOfStock = stockLimit === 0;
 
   const canDecrease =
-    item.quantity > 1 && (!isUnavailable || isStockInsufficient);
+    !isOutOfStock &&
+    item.quantity > 1 &&
+    (!isUnavailable || isStockInsufficient);
   const canIncrease =
-    !isUnavailable && (stockLimit === null || item.quantity < stockLimit);
+    !isOutOfStock &&
+    !isUnavailable &&
+    (stockLimit === null || item.quantity < stockLimit);
 
   let statusLabel: string | null = null;
 
@@ -177,10 +181,16 @@ function CartItemCard({
   const storeName = item.storeName || "GreenBasket";
   const unit = item.unit || "Unit unavailable";
   const canOpenProduct = item.isAvailable !== false;
+  const decreaseTarget =
+    availability.isStockInsufficient && availability.stockLimit !== null
+      ? availability.stockLimit
+      : item.quantity - 1;
 
   let availabilityMessage = item.unavailableReason;
 
-  if (!availabilityMessage && availability.isStockInsufficient) {
+  if (availability.stockLimit === 0) {
+    availabilityMessage = "Out of stock — remove this item to continue";
+  } else if (!availabilityMessage && availability.isStockInsufficient) {
     availabilityMessage = `Only ${availability.stockLimit} available in stock. Reduce the quantity to continue.`;
   }
 
@@ -298,7 +308,7 @@ function CartItemCard({
                   size="icon-sm"
                   aria-label={`Decrease quantity of ${productName}`}
                   disabled={!availability.canDecrease}
-                  onClick={() => onDecrease(item.productId, item.quantity - 1)}
+                  onClick={() => onDecrease(item.productId, decreaseTarget)}
                   className="rounded-full border-forest/20 text-forest hover:border-forest/40 hover:bg-lime/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus className="size-3.5" aria-hidden="true" />
@@ -438,6 +448,7 @@ export function CartView() {
     error,
     updateQuantity,
     removeItem,
+    clearCart,
   } = useCart();
 
   const totalPrice = useMemo(
@@ -485,6 +496,18 @@ export function CartView() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <section aria-label="Cart items" className="space-y-4">
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={clearCart}
+              className="h-9 gap-2 rounded-full px-3 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              Clear cart
+            </Button>
+          </div>
           {items.map((item) => (
             <CartItemCard
               key={item.productId}

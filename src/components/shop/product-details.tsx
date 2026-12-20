@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   MapPin,
   Minus,
+  PackageOpen,
   Plus,
   ShoppingCart,
   Store,
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 import {
   formatPrice,
   getDiscountedPrice,
+  isValidImageSrc,
   type Product,
 } from "@/types/product";
 
@@ -109,14 +111,20 @@ export function ProductDetails({ product }: ProductDetailsProps) {
           {/* Left: Product image */}
           <div className="min-w-0 lg:col-span-6">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border/80 bg-card shadow-lg shadow-forest/8">
-              <Image
-                src={product.image}
-                alt={product.imageAlt}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+              {isValidImageSrc(product.image) ? (
+                <Image
+                  src={product.image}
+                  alt={product.imageAlt}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex size-full items-center justify-center bg-muted text-muted-foreground">
+                  <PackageOpen className="size-12" aria-hidden="true" />
+                </div>
+              )}
 
               {hasDiscount && (
                 <span className="absolute top-4 left-4 rounded-full bg-lime px-3.5 py-1.5 text-xs font-bold text-charcoal shadow-sm sm:text-sm">

@@ -1,4 +1,4 @@
-import type { Product } from "@/types/product";
+import { isValidImageSrc, type Product } from "@/types/product";
 
 const FALLBACK_API_URL = "http://localhost:5001";
 const API_PREFIX = "/api/v1";
@@ -100,7 +100,7 @@ function mapApiProduct(raw: ApiProduct): Product {
         ? discountPercentage
         : undefined,
     isAvailable: Boolean(raw.availability),
-    image: raw.imageUrl,
+    image: isValidImageSrc(raw.imageUrl) ? raw.imageUrl.trim() : "",
     imageAlt: raw.name,
     store: raw.storeName ? { name: raw.storeName, location: "" } : undefined,
   };

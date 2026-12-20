@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, PackageOpen, XCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   formatPrice,
   getDiscountedPrice,
+  isValidImageSrc,
   type Product,
 } from "@/types/product";
 
@@ -41,13 +42,19 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-shadow duration-200 hover:shadow-md hover:shadow-forest/10"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-        <Image
-          src={product.image}
-          alt={product.imageAlt}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        {isValidImageSrc(product.image) ? (
+          <Image
+            src={product.image}
+            alt={product.imageAlt}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center text-muted-foreground">
+            <PackageOpen className="size-10" aria-hidden="true" />
+          </div>
+        )}
 
         {hasDiscount && (
           <span className="absolute top-3 left-3 rounded-full bg-lime px-2.5 py-1 text-xs font-bold text-charcoal shadow-xs">

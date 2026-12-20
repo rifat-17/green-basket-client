@@ -41,3 +41,14 @@ export function getDiscountedPrice(
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
+
+export function isValidImageSrc(src: string | null | undefined): src is string {
+  if (typeof src !== "string") return false;
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  return (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://")
+  );
+}

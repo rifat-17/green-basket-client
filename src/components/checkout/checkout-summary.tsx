@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
+  Loader2,
   Lock,
   PackageOpen,
   ShoppingBag,
@@ -195,8 +196,17 @@ export function CheckoutSummary({
           "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90 disabled:cursor-not-allowed disabled:opacity-60"
         )}
       >
-        <Lock className="size-4" aria-hidden="true" />
-        Place Order
+        {isSubmitting ? (
+          <>
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            Creating Order...
+          </>
+        ) : (
+          <>
+            <Lock className="size-4" aria-hidden="true" />
+            Place Order
+          </>
+        )}
       </Button>
 
       <Link

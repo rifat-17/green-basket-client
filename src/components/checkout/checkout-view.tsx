@@ -19,7 +19,9 @@ import {
 import { ProductErrorState } from "@/components/shop/product-states";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
+import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { createOrder } from "@/services/orders";
 
 const CHECKOUT_FORM_ID = "checkout-delivery-form";
 
@@ -148,7 +150,9 @@ export function CheckoutView() {
 
   const [values, setValues] = useState<DeliveryFormValues>(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState<DeliveryFieldErrors>({});
-  const [isValidated, setIsValidated] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
 
   const totalPrice = useMemo(
     () =>
@@ -172,16 +176,16 @@ export function CheckoutView() {
     value: DeliveryFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [field]: value }));
-    setIsValidated(false);
+    setSubmitError(null);
     setFieldErrors((prev) =>
       prev[field] ? { ...prev, [field]: undefined } : prev
     );
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (items.length === 0 || hasUnavailableItems) {
+    if (isSubmitting || items.length === 0 || hasUnavailableItems) {
       return;
     }
 
@@ -189,13 +193,33 @@ export function CheckoutView() {
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      setIsValidated(false);
+      setSubmitError(null);
       return;
     }
 
     setFieldErrors({});
-    setIsValidated(true);
-    toast.success("Delivery details verified and ready for payment.");
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const order = await createOrder({
+        customerName: values.customerName.trim(),
+        contactNumber: values.contactNumber.trim(),
+        address: values.deliveryAddress.trim(),
+      });
+
+      setCreatedOrderId(order._id);
+      toast.success("Order created successfully. Ready for payment.");
+    } catch (err) {
+      const message =
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Unable to create your order. Please try again.";
+      setSubmitError(message);
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isHydrated || isLoading) {
@@ -267,7 +291,20 @@ export function CheckoutView() {
             </div>
           </div>
 
-          {isValidated && (
+          {submitError && (
+            <div
+              role="alert"
+              className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <AlertCircle
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <p>{submitError}</p>
+            </div>
+          )}
+
+          {createdOrderId && (
             <div
               role="status"
               className="mt-5 flex items-start gap-2.5 rounded-2xl border border-forest/20 bg-lime/20 px-4 py-3 text-sm text-forest"
@@ -277,8 +314,8 @@ export function CheckoutView() {
                 aria-hidden="true"
               />
               <p>
-                Delivery details look good. Order placement and Stripe payment
-                will be connected in the next step.
+                Order <span className="font-semibold">#{createdOrderId}</span>{" "}
+                created. Stripe payment integration will be connected next.
               </p>
             </div>
           )}
@@ -302,6 +339,7 @@ export function CheckoutView() {
                   type="text"
                   autoComplete="name"
                   required
+                  disabled={isSubmitting}
                   value={values.customerName}
                   onChange={(e) => updateField("customerName", e.target.value)}
                   placeholder="Enter your full name"
@@ -341,6 +379,7 @@ export function CheckoutView() {
                   type="tel"
                   autoComplete="tel"
                   required
+                  disabled={isSubmitting}
                   value={values.contactNumber}
                   onChange={(e) => updateField("contactNumber", e.target.value)}
                   placeholder="e.g. +1 (555) 123-4567"
@@ -380,6 +419,7 @@ export function CheckoutView() {
                   autoComplete="street-address"
                   rows={4}
                   required
+                  disabled={isSubmitting}
                   value={values.deliveryAddress}
                   onChange={(e) =>
                     updateField("deliveryAddress", e.target.value)
@@ -411,6 +451,7 @@ export function CheckoutView() {
           totalPrice={totalPrice}
           hasUnavailableItems={hasUnavailableItems}
           formId={CHECKOUT_FORM_ID}
+          isSubmitting={isSubmitting}
         />
       </div>
     </div>

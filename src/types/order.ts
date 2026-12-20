@@ -23,3 +23,12 @@ export interface Order {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface OrderStatusResponse {
+  _id: string;
+  paymentStatus: string;
+  orderStatus: string;
+  totalAmount: number;
+  paidAt: string | null;
+  createdAt: string;
+}

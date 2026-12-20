@@ -1,5 +1,9 @@
-import { apiPost } from "@/lib/api-client";
-import type { CreateOrderRequest, Order } from "@/types/order";
+import { apiGet, apiPost } from "@/lib/api-client";
+import type {
+  CreateOrderRequest,
+  Order,
+  OrderStatusResponse,
+} from "@/types/order";
 
 /**
  * Creates a pending order from the authenticated customer's current cart and
@@ -10,4 +14,17 @@ export function createOrder(
   signal?: AbortSignal
 ): Promise<Order> {
   return apiPost<Order>("/orders", input, { signal });
+}
+
+/**
+ * Retrieves the authenticated customer's order payment and fulfillment status.
+ */
+export function getCustomerOrderStatus(
+  orderId: string,
+  signal?: AbortSignal
+): Promise<OrderStatusResponse> {
+  return apiGet<OrderStatusResponse>(
+    `/orders/${encodeURIComponent(orderId)}`,
+    { signal }
+  );
 }

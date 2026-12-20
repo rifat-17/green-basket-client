@@ -1,0 +1,418 @@
+"use client";
+
+import { useCallback, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  ShoppingBag,
+  Truck,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  CheckoutSummary,
+  getCheckoutItemSubtotal,
+} from "@/components/checkout/checkout-summary";
+import { ProductErrorState } from "@/components/shop/product-states";
+import { buttonVariants } from "@/components/ui/button";
+import { useCart } from "@/context/cart-context";
+import { cn } from "@/lib/utils";
+
+const CHECKOUT_FORM_ID = "checkout-delivery-form";
+
+interface DeliveryFormValues {
+  customerName: string;
+  contactNumber: string;
+  deliveryAddress: string;
+}
+
+type DeliveryFieldErrors = Partial<Record<keyof DeliveryFormValues, string>>;
+
+const INITIAL_VALUES: DeliveryFormValues = {
+  customerName: "",
+  contactNumber: "",
+  deliveryAddress: "",
+};
+
+function roundCurrency(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function validateDeliveryForm(
+  values: DeliveryFormValues
+): DeliveryFieldErrors {
+  const errors: DeliveryFieldErrors = {};
+
+  if (!values.customerName.trim()) {
+    errors.customerName = "Customer name is required.";
+  }
+
+  if (!values.contactNumber.trim()) {
+    errors.contactNumber = "Contact number is required.";
+  }
+
+  if (!values.deliveryAddress.trim()) {
+    errors.deliveryAddress = "Delivery address is required.";
+  }
+
+  return errors;
+}
+
+function inputClasses(hasError?: boolean) {
+  return cn(
+    "h-11 w-full rounded-xl border bg-background px-3.5 text-sm text-charcoal placeholder:text-muted-foreground focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 disabled:cursor-not-allowed disabled:opacity-60",
+    hasError ? "border-destructive" : "border-input"
+  );
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+
+  return (
+    <p id={id} className="mt-1.5 text-xs font-medium text-destructive">
+      {message}
+    </p>
+  );
+}
+
+function CheckoutLoadingSkeleton() {
+  return (
+    <div
+      aria-label="Loading checkout"
+      aria-busy="true"
+      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
+    >
+      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+        <div className="h-6 w-48 animate-pulse rounded-md bg-muted" />
+        <div className="mt-6 space-y-5">
+          <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
+          <div className="h-28 w-full animate-pulse rounded-xl bg-muted" />
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm">
+        <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
+        <div className="mt-6 space-y-4">
+          <div className="h-14 w-full animate-pulse rounded-xl bg-muted" />
+          <div className="h-14 w-full animate-pulse rounded-xl bg-muted" />
+          <div className="h-12 w-full animate-pulse rounded-full bg-muted" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CheckoutEmptyState() {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-16 text-center">
+      <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest">
+        <ShoppingBag className="size-8" aria-hidden="true" />
+      </div>
+      <h2 className="mt-4 text-xl font-bold text-charcoal">
+        Your cart is empty
+      </h2>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        Add fresh groceries to your basket before proceeding to checkout.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/shop"
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "h-11 gap-2 rounded-full bg-forest px-6 font-semibold text-cream shadow-sm hover:bg-forest/90"
+          )}
+        >
+          <ShoppingBag className="size-4" aria-hidden="true" />
+          Browse Shop
+        </Link>
+        <Link
+          href="/dashboard/customer/cart"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "h-11 rounded-full px-6 font-semibold text-forest"
+          )}
+        >
+          View Cart
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export function CheckoutView() {
+  const { items, totalCount, isHydrated, isLoading, error } = useCart();
+
+  const [values, setValues] = useState<DeliveryFormValues>(INITIAL_VALUES);
+  const [fieldErrors, setFieldErrors] = useState<DeliveryFieldErrors>({});
+  const [isValidated, setIsValidated] = useState(false);
+
+  const totalPrice = useMemo(
+    () =>
+      roundCurrency(
+        items.reduce((sum, item) => sum + getCheckoutItemSubtotal(item), 0)
+      ),
+    [items]
+  );
+
+  const hasUnavailableItems = useMemo(
+    () => items.some((item) => item.isAvailable === false),
+    [items]
+  );
+
+  const handleRetry = useCallback(() => {
+    window.location.reload();
+  }, []);
+
+  const updateField = <K extends keyof DeliveryFormValues>(
+    field: K,
+    value: DeliveryFormValues[K]
+  ) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setIsValidated(false);
+    setFieldErrors((prev) =>
+      prev[field] ? { ...prev, [field]: undefined } : prev
+    );
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (items.length === 0 || hasUnavailableItems) {
+      return;
+    }
+
+    const errors = validateDeliveryForm(values);
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setIsValidated(false);
+      return;
+    }
+
+    setFieldErrors({});
+    setIsValidated(true);
+    toast.success("Delivery details verified and ready for payment.");
+  };
+
+  if (!isHydrated || isLoading) {
+    return <CheckoutLoadingSkeleton />;
+  }
+
+  if (error && items.length === 0) {
+    return <ProductErrorState message={error} onRetry={handleRetry} />;
+  }
+
+  if (items.length === 0) {
+    return <CheckoutEmptyState />;
+  }
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>{error}</p>
+        </div>
+      )}
+
+      {hasUnavailableItems && (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3.5 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>
+              One or more items in your cart are currently unavailable or exceed
+              available stock. Update your cart to continue.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/customer/cart"
+            className="shrink-0 font-semibold underline underline-offset-4 hover:text-destructive/80"
+          >
+            Update Cart
+          </Link>
+        </div>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <form
+          id={CHECKOUT_FORM_ID}
+          onSubmit={handleSubmit}
+          noValidate
+          className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-8"
+        >
+          <div className="flex items-center gap-3 border-b border-border/70 pb-5">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-lime/25 text-forest">
+              <Truck className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-charcoal sm:text-xl">
+                Delivery Information
+              </h2>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                Enter where and who we should deliver your groceries to.
+              </p>
+            </div>
+          </div>
+
+          {isValidated && (
+            <div
+              role="status"
+              className="mt-5 flex items-start gap-2.5 rounded-2xl border border-forest/20 bg-lime/20 px-4 py-3 text-sm text-forest"
+            >
+              <CheckCircle2
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <p>
+                Delivery details look good. Order placement and Stripe payment
+                will be connected in the next step.
+              </p>
+            </div>
+          )}
+
+          <div className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="checkout-customer-name"
+                className="mb-1.5 block text-sm font-semibold text-charcoal"
+              >
+                Customer Name <span className="text-destructive">*</span>
+              </label>
+              <div className="relative">
+                <User
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  id="checkout-customer-name"
+                  name="customerName"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={values.customerName}
+                  onChange={(e) => updateField("customerName", e.target.value)}
+                  placeholder="Enter your full name"
+                  aria-invalid={Boolean(fieldErrors.customerName)}
+                  aria-describedby={
+                    fieldErrors.customerName
+                      ? "checkout-customer-name-error"
+                      : undefined
+                  }
+                  className={cn(
+                    inputClasses(Boolean(fieldErrors.customerName)),
+                    "pl-10"
+                  )}
+                />
+              </div>
+              <FieldError
+                id="checkout-customer-name-error"
+                message={fieldErrors.customerName}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="checkout-contact-number"
+                className="mb-1.5 block text-sm font-semibold text-charcoal"
+              >
+                Contact Number <span className="text-destructive">*</span>
+              </label>
+              <div className="relative">
+                <Phone
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  id="checkout-contact-number"
+                  name="contactNumber"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  value={values.contactNumber}
+                  onChange={(e) => updateField("contactNumber", e.target.value)}
+                  placeholder="e.g. +1 (555) 123-4567"
+                  aria-invalid={Boolean(fieldErrors.contactNumber)}
+                  aria-describedby={
+                    fieldErrors.contactNumber
+                      ? "checkout-contact-number-error"
+                      : undefined
+                  }
+                  className={cn(
+                    inputClasses(Boolean(fieldErrors.contactNumber)),
+                    "pl-10"
+                  )}
+                />
+              </div>
+              <FieldError
+                id="checkout-contact-number-error"
+                message={fieldErrors.contactNumber}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="checkout-delivery-address"
+                className="mb-1.5 block text-sm font-semibold text-charcoal"
+              >
+                Delivery Address <span className="text-destructive">*</span>
+              </label>
+              <div className="relative">
+                <MapPin
+                  className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <textarea
+                  id="checkout-delivery-address"
+                  name="deliveryAddress"
+                  autoComplete="street-address"
+                  rows={4}
+                  required
+                  value={values.deliveryAddress}
+                  onChange={(e) =>
+                    updateField("deliveryAddress", e.target.value)
+                  }
+                  placeholder="Street address, apartment/suite, city, and delivery notes"
+                  aria-invalid={Boolean(fieldErrors.deliveryAddress)}
+                  aria-describedby={
+                    fieldErrors.deliveryAddress
+                      ? "checkout-delivery-address-error"
+                      : undefined
+                  }
+                  className={cn(
+                    inputClasses(Boolean(fieldErrors.deliveryAddress)),
+                    "h-auto min-h-28 py-3 pl-10 leading-relaxed"
+                  )}
+                />
+              </div>
+              <FieldError
+                id="checkout-delivery-address-error"
+                message={fieldErrors.deliveryAddress}
+              />
+            </div>
+          </div>
+        </form>
+
+        <CheckoutSummary
+          items={items}
+          totalCount={totalCount}
+          totalPrice={totalPrice}
+          hasUnavailableItems={hasUnavailableItems}
+          formId={CHECKOUT_FORM_ID}
+        />
+      </div>
+    </div>
+  );
+}

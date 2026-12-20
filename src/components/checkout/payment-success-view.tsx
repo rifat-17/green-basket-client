@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -11,6 +11,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useCart } from "@/context/cart-context";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { getCustomerOrderStatus } from "@/services/orders";
@@ -42,6 +43,8 @@ export function PaymentSuccessView({
   orderId,
   sessionId,
 }: PaymentSuccessViewProps) {
+  const { refreshCart } = useCart();
+  const hasRefreshedCartRef = useRef(false);
   const [state, setState] = useState<VerificationState>(
     orderId ? "verifying" : "error"
   );
@@ -81,6 +84,10 @@ export function PaymentSuccessView({
         if (result.paymentStatus === "PAID") {
           setState("paid");
           setErrorMessage(null);
+          if (!hasRefreshedCartRef.current) {
+            hasRefreshedCartRef.current = true;
+            void refreshCart();
+          }
           return;
         }
 
@@ -119,7 +126,7 @@ export function PaymentSuccessView({
         activeController.abort();
       }
     };
-  }, [orderId, retryCount]);
+  }, [orderId, retryCount, refreshCart]);
 
   const handleRetry = () => {
     if (!orderId) return;

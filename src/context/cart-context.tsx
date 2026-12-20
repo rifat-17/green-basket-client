@@ -44,6 +44,7 @@ export interface CartContextValue {
   updateQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   clearCart: () => void;
+  refreshCart: () => Promise<void>;
 }
 
 interface ApiCartState {
@@ -786,6 +787,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const error = hasApiCartState ? apiCartState.error : null;
   const totalCount = useMemo(() => calculateCartCount(items), [items]);
 
+  const refreshCart = useCallback(async () => {
+    const userId = customerUserIdRef.current;
+    const sessionKey = customerSessionKeyRef.current;
+
+    if (!userId || !sessionKey) {
+      return;
+    }
+
+    const refreshOperationId = ++operationIdRef.current;
+
+    try {
+      const cart = await fetchCart();
+
+      if (
+        customerUserIdRef.current !== userId ||
+        customerSessionKeyRef.current !== sessionKey ||
+        operationIdRef.current !== refreshOperationId
+      ) {
+        return;
+      }
+
+      commitApiState({
+        userId,
+        sessionKey,
+        items: mapApiCartItems(cart),
+        isLoading: false,
+        error: null,
+      });
+    } catch {
+      // Leave existing cart state intact if background refresh fails.
+    }
+  }, [commitApiState]);
+
   const value = useMemo<CartContextValue>(
     () => ({
       items,
@@ -797,6 +831,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       removeItem,
       clearCart,
+      refreshCart,
     }),
     [
       items,
@@ -808,6 +843,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       removeItem,
       clearCart,
+      refreshCart,
     ]
   );
 

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Home,
   LayoutDashboard,
+  Package,
   PackagePlus,
   ShoppingCart,
   Store,
@@ -50,12 +51,19 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
   ];
 
   if (role === "CUSTOMER") {
-    items.push({
-      label: "My Cart",
-      href: "/dashboard/customer/cart",
-      icon: ShoppingCart,
-      showCartCount: true,
-    });
+    items.push(
+      {
+        label: "My Orders",
+        href: "/dashboard/customer/orders",
+        icon: Package,
+      },
+      {
+        label: "My Cart",
+        href: "/dashboard/customer/cart",
+        icon: ShoppingCart,
+        showCartCount: true,
+      }
+    );
   }
 
   if (role === "STORE_MANAGER") {

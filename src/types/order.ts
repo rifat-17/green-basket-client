@@ -32,3 +32,29 @@ export interface OrderStatusResponse {
   paidAt: string | null;
   createdAt: string;
 }
+
+export interface CustomerOrderItem {
+  name: string | null;
+  quantity: number;
+  storeName: string | null;
+}
+
+export interface CustomerOrderListItem {
+  _id: string;
+  createdAt: string;
+  totalAmount: number;
+  paymentStatus: string;
+  orderStatus: string;
+  items: CustomerOrderItem[];
+}
+
+export type CustomerOrdersResponse = CustomerOrderListItem[];
+
+export interface CancelOrderResponse {
+  _id: string;
+  orderStatus: string;
+  paymentStatus: string;
+  totalAmount: number;
+  createdAt: string;
+  updatedAt: string;
+}

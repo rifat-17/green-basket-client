@@ -1,6 +1,8 @@
-import { apiGet, apiPost } from "@/lib/api-client";
+import { apiGet, apiPatch, apiPost } from "@/lib/api-client";
 import type {
+  CancelOrderResponse,
   CreateOrderRequest,
+  CustomerOrdersResponse,
   Order,
   OrderStatusResponse,
 } from "@/types/order";
@@ -25,6 +27,29 @@ export function getCustomerOrderStatus(
 ): Promise<OrderStatusResponse> {
   return apiGet<OrderStatusResponse>(
     `/orders/${encodeURIComponent(orderId)}`,
+    { signal }
+  );
+}
+
+/**
+ * Retrieves the authenticated customer's orders, sorted newest first.
+ */
+export function getCustomerOrders(
+  signal?: AbortSignal
+): Promise<CustomerOrdersResponse> {
+  return apiGet<CustomerOrdersResponse>("/orders", { signal });
+}
+
+/**
+ * Cancels a pending, unpaid order owned by the authenticated customer.
+ */
+export function cancelCustomerOrder(
+  orderId: string,
+  signal?: AbortSignal
+): Promise<CancelOrderResponse> {
+  return apiPatch<CancelOrderResponse>(
+    `/orders/${encodeURIComponent(orderId)}/cancel`,
+    undefined,
     { signal }
   );
 }

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import {
   CheckCircle2,
+  PackageOpen,
   Pencil,
   Trash2,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatPrice } from "@/types/product";
+import { formatPrice, isValidImageSrc } from "@/types/product";
 import type { StoreProduct } from "@/types/store-manager/products/product";
 
 function hasDiscountedPrice(product: StoreProduct): boolean {
@@ -151,13 +152,19 @@ export function ProductTable({
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted">
-                        <Image
-                          src={product.imageUrl}
-                          alt={product.name}
-                          fill
-                          sizes="56px"
-                          className="object-cover"
-                        />
+                        {isValidImageSrc(product.imageUrl) ? (
+                          <Image
+                            src={product.imageUrl}
+                            alt={product.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center text-muted-foreground">
+                            <PackageOpen className="size-5" aria-hidden="true" />
+                          </div>
+                        )}
                       </div>
                       <div className="min-w-0">
                         <p className="line-clamp-2 font-semibold text-charcoal">
@@ -206,13 +213,19 @@ export function ProductTable({
           >
             <div className="flex gap-3">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted">
-                <Image
-                  src={product.imageUrl}
-                  alt={product.name}
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
+                {isValidImageSrc(product.imageUrl) ? (
+                  <Image
+                    src={product.imageUrl}
+                    alt={product.name}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex size-full items-center justify-center text-muted-foreground">
+                    <PackageOpen className="size-7" aria-hidden="true" />
+                  </div>
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">

@@ -6,6 +6,7 @@ import {
   PackagePlus,
   ShoppingCart,
   Store,
+  UserRound,
   Warehouse,
 } from "lucide-react";
 import { DASHBOARD_ROUTES, type UserRole } from "@/lib/roles";
@@ -62,6 +63,11 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
         href: "/dashboard/customer/cart",
         icon: ShoppingCart,
         showCartCount: true,
+      },
+      {
+        label: "My Profile",
+        href: "/dashboard/customer/profile",
+        icon: UserRound,
       }
     );
   }

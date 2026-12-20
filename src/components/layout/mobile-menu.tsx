@@ -26,6 +26,7 @@ interface MobileMenuProps {
   open: boolean
   links: MobileNavLink[]
   user: NavbarUser | null
+  profileHref?: string
   isPending: boolean
   isSigningOut: boolean
   onClose: () => void
@@ -44,6 +45,7 @@ export function MobileMenu({
   open,
   links,
   user,
+  profileHref = "/dashboard/customer/profile",
   isPending,
   isSigningOut,
   onClose,
@@ -112,10 +114,10 @@ export function MobileMenu({
             </div>
 
             <Link
-              href="/profile"
+              href={profileHref}
               onClick={onClose}
-              aria-current={isRouteActive(pathname, "/profile") ? "page" : undefined}
-              className={cn(rowClassName, getRowStateClassName(isRouteActive(pathname, "/profile")))}
+              aria-current={isRouteActive(pathname, profileHref) ? "page" : undefined}
+              className={cn(rowClassName, getRowStateClassName(isRouteActive(pathname, profileHref)))}
             >
               <UserRound className="size-5 shrink-0" aria-hidden="true" />
               Profile

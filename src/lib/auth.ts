@@ -18,6 +18,18 @@ export const auth = betterAuth({
                 defaultValue: "CUSTOMER",
                 input: true,
             },
+            phone: {
+                type: "string",
+                required: false,
+                defaultValue: "",
+                input: false,
+            },
+            address: {
+                type: "string",
+                required: false,
+                defaultValue: "",
+                input: false,
+            },
         },
     },
     databaseHooks: {

@@ -1,5 +1,5 @@
-import CustomerOrdersPage from "./orders/page";
+import CustomerOverviewPage from "./overview/page";
 
 export default function CustomerDashboardPage() {
-  return <CustomerOrdersPage />;
+  return <CustomerOverviewPage />;
 }

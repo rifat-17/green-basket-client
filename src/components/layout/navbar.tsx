@@ -65,6 +65,7 @@ export function Navbar({ cartCount }: NavbarProps) {
     : null
   const role = normalizeUserRole(sessionUser ? (sessionUser as { role?: unknown }).role : undefined)
   const dashboardHref = getDashboardRoute(role)
+  const profileHref = `${dashboardHref}/profile`
 
   const primaryLinks: NavLinkItem[] = [
     { label: "Home", href: "/", active: isRouteActive(pathname, "/") },
@@ -136,7 +137,7 @@ export function Navbar({ cartCount }: NavbarProps) {
             {isPending ? (
               <div className="h-10 w-28 animate-pulse rounded-full bg-forest/10" aria-hidden="true" />
             ) : user ? (
-              <ProfileMenu user={user} isSigningOut={isSigningOut} onSignOut={handleSignOut} />
+              <ProfileMenu user={user} profileHref={profileHref} isSigningOut={isSigningOut} onSignOut={handleSignOut} />
             ) : (
               <>
                 <Link
@@ -178,6 +179,7 @@ export function Navbar({ cartCount }: NavbarProps) {
         open={isMobileOpen}
         links={mobileLinks}
         user={user}
+        profileHref={profileHref}
         isPending={isPending}
         isSigningOut={isSigningOut}
         onClose={closeMobile}

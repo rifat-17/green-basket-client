@@ -22,11 +22,12 @@ export interface NavbarUser {
 
 interface ProfileMenuProps {
   user: NavbarUser
+  profileHref: string
   isSigningOut: boolean
   onSignOut: () => Promise<void>
 }
 
-export function ProfileMenu({ user, isSigningOut, onSignOut }: ProfileMenuProps) {
+export function ProfileMenu({ user, profileHref, isSigningOut, onSignOut }: ProfileMenuProps) {
   const displayName = user.name?.trim() || "Account"
 
   return (
@@ -60,7 +61,7 @@ export function ProfileMenu({ user, isSigningOut, onSignOut }: ProfileMenuProps)
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLinkItem render={<Link href="/profile" />} closeOnClick className="text-charcoal">
+        <DropdownMenuLinkItem render={<Link href={profileHref} />} closeOnClick className="text-charcoal">
           <UserRound aria-hidden="true" />
           Profile
         </DropdownMenuLinkItem>

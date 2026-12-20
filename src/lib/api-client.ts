@@ -139,7 +139,11 @@ export async function apiRequest<T>(
       headers,
       body: requestBody,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+
     throw new ApiError(
       "Unable to reach the GreenBasket server. Please try again.",
       0

@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import { ProfileMenu, type NavbarUser } from "@/components/layout/profile-menu";
 import { getDashboardTitle } from "@/lib/dashboard-navigation";
-import type { UserRole } from "@/lib/roles";
+import { getDashboardRoute, type UserRole } from "@/lib/roles";
 
 export interface DashboardTopbarProps {
   role: UserRole;
@@ -23,6 +23,7 @@ export function DashboardTopbar({
   onSignOut,
 }: DashboardTopbarProps) {
   const title = getDashboardTitle(role);
+  const profileHref = `${getDashboardRoute(role)}/profile`;
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border/80 bg-cream/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
@@ -46,6 +47,7 @@ export function DashboardTopbar({
       <div className="flex items-center gap-3">
         <ProfileMenu
           user={user}
+          profileHref={profileHref}
           isSigningOut={isSigningOut}
           onSignOut={onSignOut}
         />

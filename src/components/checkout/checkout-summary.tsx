@@ -14,7 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { CartItem } from "@/types/cart";
-import { formatPrice, getDiscountedPrice } from "@/types/product";
+import {
+  formatPrice,
+  getDiscountedPrice,
+  isValidImageSrc,
+} from "@/types/product";
 
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -111,7 +115,7 @@ export function CheckoutSummary({
           return (
             <li key={item.productId} className="flex gap-3 py-3.5">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted">
-                {item.image ? (
+                {isValidImageSrc(item.image) ? (
                   <Image
                     src={item.image}
                     alt={item.imageAlt || productName}

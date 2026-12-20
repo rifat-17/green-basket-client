@@ -19,7 +19,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
 import { cn } from "@/lib/utils";
 import type { CartItem } from "@/types/cart";
-import { formatPrice, getDiscountedPrice } from "@/types/product";
+import {
+  formatPrice,
+  getDiscountedPrice,
+  isValidImageSrc,
+} from "@/types/product";
 
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -210,7 +214,7 @@ function CartItemCard({
     >
       <div className="flex gap-4">
         <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted sm:size-28">
-          {item.image ? (
+          {isValidImageSrc(item.image) ? (
             <Image
               src={item.image}
               alt={item.imageAlt || productName}
@@ -466,6 +470,7 @@ export function CartView() {
     updateQuantity,
     removeItem,
     clearCart,
+    refreshCart,
   } = useCart();
 
   const totalPrice = useMemo(
@@ -481,8 +486,8 @@ export function CartView() {
   );
 
   const handleRetry = useCallback(() => {
-    window.location.reload();
-  }, []);
+    void refreshCart();
+  }, [refreshCart]);
 
   if (!isHydrated || isLoading) {
     return <CartLoadingSkeleton />;

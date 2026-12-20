@@ -20,6 +20,7 @@ import { ProductErrorState } from "@/components/shop/product-states";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
 import { ApiError } from "@/lib/api-client";
+import { validatePhoneNumber } from "@/lib/profile-validation";
 import { cn } from "@/lib/utils";
 import { createOrder } from "@/services/orders";
 import { createCheckoutSession } from "@/services/payments";
@@ -57,8 +58,12 @@ function validateDeliveryForm(
     errors.customerName = "Customer name is required.";
   }
 
-  if (!values.contactNumber.trim()) {
-    errors.contactNumber = "Contact number is required.";
+  const phoneError = validatePhoneNumber(values.contactNumber, {
+    required: true,
+    label: "Contact number",
+  });
+  if (phoneError) {
+    errors.contactNumber = phoneError;
   }
 
   if (!values.deliveryAddress.trim()) {

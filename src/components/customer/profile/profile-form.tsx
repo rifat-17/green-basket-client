@@ -24,6 +24,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
+import { validatePhoneNumber } from "@/lib/profile-validation";
 import { cn } from "@/lib/utils";
 import {
   getCustomerProfile,
@@ -36,7 +37,6 @@ import type {
 } from "@/types/customer/profile";
 
 const MAX_NAME_LENGTH = 100;
-const MAX_PHONE_LENGTH = 30;
 const MAX_ADDRESS_LENGTH = 300;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const PROFILE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -78,19 +78,12 @@ function validateProfileForm(values: ProfileFormValues): ProfileFieldErrors {
     errors.name = `Name must not exceed ${MAX_NAME_LENGTH} characters.`;
   }
 
-  const phone = values.phone.trim();
-  if (phone) {
-    if (phone.length > MAX_PHONE_LENGTH) {
-      errors.phone = `Phone must not exceed ${MAX_PHONE_LENGTH} characters.`;
-    } else if (!/^[0-9+\-().\s]+$/.test(phone)) {
-      errors.phone =
-        "Phone can only contain numbers, spaces, +, -, parentheses, and periods.";
-    } else {
-      const digitCount = (phone.match(/\d/g) || []).length;
-      if (digitCount < 6 || digitCount > 15) {
-        errors.phone = "Phone must contain between 6 and 15 digits.";
-      }
-    }
+  const phoneError = validatePhoneNumber(values.phone, {
+    required: false,
+    label: "Phone",
+  });
+  if (phoneError) {
+    errors.phone = phoneError;
   }
 
   const address = values.address.trim();

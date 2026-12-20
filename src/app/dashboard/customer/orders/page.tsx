@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { cancelCustomerOrder, getCustomerOrders } from "@/services/orders";
+import { createCheckoutSession } from "@/services/payments";
 import type { CustomerOrderListItem, CustomerOrderItem } from "@/types/order";
 import { formatPrice } from "@/types/product";
 
@@ -178,10 +179,19 @@ function OrdersErrorState({
 
 interface OrderCardProps {
   order: CustomerOrderListItem;
+  isPaying: boolean;
+  isAnyPaying: boolean;
+  onPayNow: (order: CustomerOrderListItem) => void;
   onRequestCancel: (order: CustomerOrderListItem) => void;
 }
 
-function OrderCard({ order, onRequestCancel }: OrderCardProps) {
+function OrderCard({
+  order,
+  isPaying,
+  isAnyPaying,
+  onPayNow,
+  onRequestCancel,
+}: OrderCardProps) {
   const orderNumber = getDisplayOrderNumber(order._id);
   const storeLabel = getOrderStoreLabel(order.items);
   const orderStatusStyle =
@@ -272,16 +282,42 @@ function OrderCard({ order, onRequestCancel }: OrderCardProps) {
         </div>
 
         {canCancelOrder(order) && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onRequestCancel(order)}
-            className="h-9 w-full gap-2 rounded-full border-destructive/30 px-4 text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive sm:w-auto"
-          >
-            <Ban className="size-3.5" aria-hidden="true" />
-            Cancel
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button
+              type="button"
+              size="sm"
+              disabled={isAnyPaying}
+              onClick={() => onPayNow(order)}
+              className="h-9 w-full gap-2 rounded-full bg-forest px-4 text-cream shadow-sm hover:bg-forest/90 disabled:opacity-70 sm:w-auto"
+            >
+              {isPaying ? (
+                <>
+                  <Loader2
+                    className="size-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                  Redirecting...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="size-3.5" aria-hidden="true" />
+                  Pay Now
+                </>
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isAnyPaying}
+              onClick={() => onRequestCancel(order)}
+              className="h-9 w-full gap-2 rounded-full border-destructive/30 px-4 text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-70 sm:w-auto"
+            >
+              <Ban className="size-3.5" aria-hidden="true" />
+              Cancel
+            </Button>
+          </div>
         )}
       </div>
     </article>
@@ -460,6 +496,8 @@ export default function CustomerOrdersPage() {
   const [reloadToken, setReloadToken] = useState<number>(0);
   const [orderToCancel, setOrderToCancel] =
     useState<CustomerOrderListItem | null>(null);
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+  const payingRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -510,6 +548,33 @@ export default function CustomerOrdersPage() {
           ? err.message
           : "Unable to refresh orders. Please try again."
       );
+    }
+  }, []);
+
+  const handlePayNow = useCallback(async (order: CustomerOrderListItem) => {
+    if (payingRef.current || !canCancelOrder(order)) {
+      return;
+    }
+
+    payingRef.current = true;
+    setPayingOrderId(order._id);
+
+    try {
+      const session = await createCheckoutSession(order._id);
+
+      if (!session?.checkoutUrl) {
+        throw new Error("Unable to start Stripe Checkout. Please try again.");
+      }
+
+      window.location.assign(session.checkoutUrl);
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to start Stripe Checkout. Please try again.";
+      toast.error(message);
+      payingRef.current = false;
+      setPayingOrderId(null);
     }
   }, []);
 
@@ -575,6 +640,9 @@ export default function CustomerOrdersPage() {
               <OrderCard
                 key={order._id}
                 order={order}
+                isPaying={payingOrderId === order._id}
+                isAnyPaying={payingOrderId !== null}
+                onPayNow={handlePayNow}
                 onRequestCancel={handleRequestCancel}
               />
             ))}

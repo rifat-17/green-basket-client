@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -23,6 +23,10 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { createOrder } from "@/services/orders";
 import { createCheckoutSession } from "@/services/payments";
+import {
+  getCustomerProfile,
+  updateCustomerProfile,
+} from "@/services/customer/profile";
 
 const CHECKOUT_FORM_ID = "checkout-delivery-form";
 
@@ -154,6 +158,50 @@ export function CheckoutView() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    getCustomerProfile(controller.signal)
+      .then((profile) => {
+        if (!isActive) return;
+
+        setValues({
+          customerName: profile.name ?? "",
+          contactNumber: profile.phone ?? "",
+          deliveryAddress: profile.address ?? "",
+        });
+        setProfileError(null);
+      })
+      .catch((profileLoadError: unknown) => {
+        if (!isActive) return;
+        if (
+          profileLoadError instanceof DOMException &&
+          profileLoadError.name === "AbortError"
+        ) {
+          return;
+        }
+
+        setProfileError(
+          profileLoadError instanceof Error
+            ? profileLoadError.message
+            : "Unable to load your saved profile. Please enter your delivery details."
+        );
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsProfileLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, []);
 
   const totalPrice = useMemo(
     () =>
@@ -202,14 +250,24 @@ export function CheckoutView() {
     setSubmitError(null);
     setIsSubmitting(true);
 
+    const customerName = values.customerName.trim();
+    const contactNumber = values.contactNumber.trim();
+    const deliveryAddress = values.deliveryAddress.trim();
+
     try {
       let orderId = createdOrderId;
 
       if (!orderId) {
+        await updateCustomerProfile({
+          name: customerName,
+          phone: contactNumber,
+          address: deliveryAddress,
+        });
+
         const order = await createOrder({
-          customerName: values.customerName.trim(),
-          contactNumber: values.contactNumber.trim(),
-          address: values.deliveryAddress.trim(),
+          customerName,
+          contactNumber,
+          address: deliveryAddress,
         });
 
         orderId = order._id;
@@ -234,7 +292,7 @@ export function CheckoutView() {
     }
   };
 
-  if (!isHydrated || isLoading) {
+  if (!isHydrated || isLoading || isProfileLoading) {
     return <CheckoutLoadingSkeleton />;
   }
 
@@ -255,6 +313,19 @@ export function CheckoutView() {
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>{error}</p>
+        </div>
+      )}
+
+      {profileError && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            {profileError} You can still fill in and save your delivery details
+            below.
+          </p>
         </div>
       )}
 

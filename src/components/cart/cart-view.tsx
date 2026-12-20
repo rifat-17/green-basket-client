@@ -403,26 +403,43 @@ function CartSummary({
 
       {hasUnavailableItems && (
         <p
+          id="checkout-unavailable-reason"
           role="status"
           className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
-            Adjust or remove unavailable items before placing your order.
+            Checkout is unavailable because one or more items are unavailable
+            or exceed available stock. Adjust or remove them to proceed.
           </span>
         </p>
       )}
 
-      <Link
-        href="/dashboard/customer/checkout"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90"
-        )}
-      >
-        Proceed to Checkout
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Link>
+      {hasUnavailableItems ? (
+        <button
+          type="button"
+          disabled
+          aria-describedby="checkout-unavailable-reason"
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+          )}
+        >
+          Proceed to Checkout
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      ) : (
+        <Link
+          href="/dashboard/customer/checkout"
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90"
+          )}
+        >
+          Proceed to Checkout
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
 
       <Link
         href="/shop"

@@ -1,7 +1,6 @@
 import { apiPost } from "@/lib/api-client";
 
 export interface CheckoutSessionResponse {
-  orderId: string;
   sessionId: string;
   checkoutUrl: string;
 }

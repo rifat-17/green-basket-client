@@ -22,6 +22,7 @@ import { useCart } from "@/context/cart-context";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { createOrder } from "@/services/orders";
+import { createCheckoutSession } from "@/services/payments";
 
 const CHECKOUT_FORM_ID = "checkout-delivery-form";
 
@@ -202,22 +203,33 @@ export function CheckoutView() {
     setIsSubmitting(true);
 
     try {
-      const order = await createOrder({
-        customerName: values.customerName.trim(),
-        contactNumber: values.contactNumber.trim(),
-        address: values.deliveryAddress.trim(),
-      });
+      let orderId = createdOrderId;
 
-      setCreatedOrderId(order._id);
-      toast.success("Order created successfully. Ready for payment.");
+      if (!orderId) {
+        const order = await createOrder({
+          customerName: values.customerName.trim(),
+          contactNumber: values.contactNumber.trim(),
+          address: values.deliveryAddress.trim(),
+        });
+
+        orderId = order._id;
+        setCreatedOrderId(orderId);
+      }
+
+      const session = await createCheckoutSession(orderId);
+
+      if (!session?.checkoutUrl) {
+        throw new Error("Unable to start Stripe Checkout. Please try again.");
+      }
+
+      window.location.assign(session.checkoutUrl);
     } catch (err) {
       const message =
         err instanceof ApiError || err instanceof Error
           ? err.message
-          : "Unable to create your order. Please try again.";
+          : "Unable to process checkout. Please try again.";
       setSubmitError(message);
       toast.error(message);
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -315,7 +327,10 @@ export function CheckoutView() {
               />
               <p>
                 Order <span className="font-semibold">#{createdOrderId}</span>{" "}
-                created. Stripe payment integration will be connected next.
+                has been created.{" "}
+                {isSubmitting
+                  ? "Redirecting you to Stripe Checkout..."
+                  : "Click Place Order to continue to Stripe Checkout."}
               </p>
             </div>
           )}

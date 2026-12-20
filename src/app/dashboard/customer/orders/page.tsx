@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -14,12 +15,18 @@ import {
   AlertTriangle,
   Ban,
   CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Loader2,
+  MapPin,
   Package,
+  Phone,
   RefreshCw,
   ShoppingBag,
   Store,
+  User,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,6 +36,20 @@ import { cancelCustomerOrder, getCustomerOrders } from "@/services/orders";
 import { createCheckoutSession } from "@/services/payments";
 import type { CustomerOrderListItem, CustomerOrderItem } from "@/types/order";
 import { formatPrice } from "@/types/product";
+
+const ORDERS_PER_PAGE = 10;
+
+type OrderStatusFilter = "ALL" | "PENDING" | "CONFIRMED" | "CANCELLED";
+
+const STATUS_FILTER_OPTIONS: ReadonlyArray<{
+  value: OrderStatusFilter;
+  label: string;
+}> = [
+  { value: "ALL", label: "All" },
+  { value: "PENDING", label: "Pending" },
+  { value: "CONFIRMED", label: "Confirmed" },
+  { value: "CANCELLED", label: "Cancelled" },
+];
 
 const ORDER_STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-lime/25 text-forest",
@@ -237,35 +258,105 @@ function OrderCard({
       </div>
 
       <div className="mt-4 rounded-2xl border border-border/70 bg-cream/70 p-4">
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          <CalendarDays className="size-3.5" aria-hidden="true" />
-          Order date
-        </p>
-        <p className="mt-1 text-sm font-medium text-charcoal">
-          {formatOrderDate(order.createdAt)}
-        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <CalendarDays className="size-3.5" aria-hidden="true" />
+              Order date
+            </p>
+            <p className="mt-1 text-sm font-medium text-charcoal">
+              {formatOrderDate(order.createdAt)}
+            </p>
+          </div>
+
+          {order.paidAt && (
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <CheckCircle2
+                  className="size-3.5 text-forest"
+                  aria-hidden="true"
+                />
+                Paid on
+              </p>
+              <p className="mt-1 text-sm font-medium text-charcoal">
+                {formatOrderDate(order.paidAt)}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {(order.deliveryInfo?.customerName ||
+          order.deliveryInfo?.contactNumber ||
+          order.deliveryInfo?.address) && (
+          <div className="mt-3 space-y-1.5 border-t border-border/70 pt-3 text-xs text-muted-foreground sm:text-sm">
+            <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              Delivery details
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-charcoal">
+              {order.deliveryInfo.customerName && (
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <User className="size-3.5 text-forest" aria-hidden="true" />
+                  {order.deliveryInfo.customerName}
+                </span>
+              )}
+              {order.deliveryInfo.contactNumber && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="size-3.5 text-forest" aria-hidden="true" />
+                  {order.deliveryInfo.contactNumber}
+                </span>
+              )}
+            </div>
+            {order.deliveryInfo.address && (
+              <p className="flex items-start gap-1.5 text-muted-foreground">
+                <MapPin
+                  className="mt-0.5 size-3.5 shrink-0 text-forest"
+                  aria-hidden="true"
+                />
+                <span className="break-words">{order.deliveryInfo.address}</span>
+              </p>
+            )}
+          </div>
+        )}
 
         {order.items.length > 0 && (
-          <ul className="mt-3 space-y-1.5 border-t border-border/70 pt-3 text-sm text-charcoal">
-            {order.items.map((item, index) => (
-              <li
-                key={`${item.name ?? "item"}-${index}`}
-                className="flex items-start justify-between gap-4"
-              >
-                <span className="flex min-w-0 items-start gap-2">
-                  <Package
-                    className="mt-0.5 size-3.5 shrink-0 text-forest"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 break-words">
-                    {item.name?.trim() || "Unnamed item"}
+          <ul className="mt-3 space-y-2 border-t border-border/70 pt-3 text-sm text-charcoal">
+            {order.items.map((item, index) => {
+              const hasPrice =
+                typeof item.price === "number" && Number.isFinite(item.price);
+              const hasSubtotal =
+                typeof item.subtotal === "number" &&
+                Number.isFinite(item.subtotal);
+
+              return (
+                <li
+                  key={`${item.name ?? "item"}-${index}`}
+                  className="flex items-start justify-between gap-4"
+                >
+                  <div className="min-w-0">
+                    <span className="flex items-start gap-2">
+                      <Package
+                        className="mt-0.5 size-3.5 shrink-0 text-forest"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 break-words font-medium">
+                        {item.name?.trim() || "Unnamed item"}
+                      </span>
+                    </span>
+                    <p className="mt-0.5 pl-5.5 text-xs text-muted-foreground tabular-nums">
+                      {hasPrice
+                        ? `${formatPrice(item.price!)} × ${item.quantity}`
+                        : `Qty: ${item.quantity}`}
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 font-semibold text-charcoal tabular-nums">
+                    {hasSubtotal
+                      ? formatPrice(item.subtotal!)
+                      : `× ${item.quantity}`}
                   </span>
-                </span>
-                <span className="shrink-0 font-semibold text-muted-foreground tabular-nums">
-                  × {item.quantity}
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -498,6 +589,8 @@ export default function CustomerOrdersPage() {
     useState<CustomerOrderListItem | null>(null);
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const payingRef = useRef(false);
+  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>("ALL");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -586,6 +679,36 @@ export default function CustomerOrdersPage() {
     setOrderToCancel(null);
   }, []);
 
+  const handleStatusFilterChange = useCallback(
+    (nextFilter: OrderStatusFilter) => {
+      setStatusFilter(nextFilter);
+      setCurrentPage(1);
+    },
+    []
+  );
+
+  const filteredOrders = useMemo(() => {
+    if (statusFilter === "ALL") {
+      return orders;
+    }
+    return orders.filter((order) => order.orderStatus === statusFilter);
+  }, [orders, statusFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedOrders = useMemo(() => {
+    const start = (safePage - 1) * ORDERS_PER_PAGE;
+    return filteredOrders.slice(start, start + ORDERS_PER_PAGE);
+  }, [filteredOrders, safePage]);
+
+  const activeFilterLabel =
+    STATUS_FILTER_OPTIONS.find((option) => option.value === statusFilter)
+      ?.label ?? "All";
+
   return (
     <div className="space-y-6">
       <section className="rounded-3xl border border-border/80 bg-card/70 p-5 shadow-xs sm:p-6">
@@ -635,18 +758,129 @@ export default function CustomerOrdersPage() {
             </div>
           )}
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {orders.map((order) => (
-              <OrderCard
-                key={order._id}
-                order={order}
-                isPaying={payingOrderId === order._id}
-                isAnyPaying={payingOrderId !== null}
-                onPayNow={handlePayNow}
-                onRequestCancel={handleRequestCancel}
-              />
-            ))}
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div
+              role="group"
+              aria-label="Filter orders by status"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {STATUS_FILTER_OPTIONS.map((option) => {
+                const isSelected = statusFilter === option.value;
+
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleStatusFilterChange(option.value)}
+                    className={cn(
+                      "inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      isSelected
+                        ? "bg-forest text-cream shadow-xs"
+                        : "border border-border bg-background text-charcoal hover:border-forest/30 hover:bg-forest/5 hover:text-forest"
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-sm text-muted-foreground tabular-nums">
+              <span className="font-semibold text-charcoal">
+                {filteredOrders.length}
+              </span>{" "}
+              {filteredOrders.length === 1 ? "order" : "orders"}
+              {statusFilter !== "ALL"
+                ? ` (${activeFilterLabel.toLowerCase()})`
+                : ""}
+            </p>
           </div>
+
+          {filteredOrders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-14 text-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-lime/25 text-forest">
+                <Package className="size-7" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-lg font-bold text-charcoal">
+                No {activeFilterLabel.toLowerCase()} orders found
+              </h2>
+              <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
+                You do not have any orders with status{" "}
+                <span className="font-semibold text-charcoal">
+                  {activeFilterLabel}
+                </span>
+                . Try selecting another status filter.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleStatusFilterChange("ALL")}
+                className="mt-5 h-10 rounded-full px-5 font-semibold text-forest"
+              >
+                Show All Orders
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-5 lg:grid-cols-2">
+                {paginatedOrders.map((order) => (
+                  <OrderCard
+                    key={order._id}
+                    order={order}
+                    isPaying={payingOrderId === order._id}
+                    isAnyPaying={payingOrderId !== null}
+                    onPayNow={handlePayNow}
+                    onRequestCancel={handleRequestCancel}
+                  />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  aria-label="Orders pagination"
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-xs"
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                    className="h-9 gap-1.5 rounded-full px-4"
+                  >
+                    <ChevronLeft className="size-4" aria-hidden="true" />
+                    Previous
+                  </Button>
+
+                  <p className="text-sm font-medium text-muted-foreground tabular-nums">
+                    Page{" "}
+                    <span className="font-semibold text-charcoal">
+                      {safePage}
+                    </span>{" "}
+                    of{" "}
+                    <span className="font-semibold text-charcoal">
+                      {totalPages}
+                    </span>
+                  </p>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage >= totalPages}
+                    onClick={() =>
+                      setCurrentPage((page) => Math.min(totalPages, page + 1))
+                    }
+                    className="h-9 gap-1.5 rounded-full px-4"
+                  >
+                    Next
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                  </Button>
+                </nav>
+              )}
+            </>
+          )}
         </div>
       )}
 

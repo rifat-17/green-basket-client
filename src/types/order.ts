@@ -35,16 +35,26 @@ export interface OrderStatusResponse {
 
 export interface CustomerOrderItem {
   name: string | null;
+  price?: number | null;
   quantity: number;
+  subtotal?: number | null;
   storeName: string | null;
+}
+
+export interface CustomerOrderDeliveryInfo {
+  customerName: string | null;
+  contactNumber: string | null;
+  address: string | null;
 }
 
 export interface CustomerOrderListItem {
   _id: string;
   createdAt: string;
+  paidAt?: string | null;
   totalAmount: number;
   paymentStatus: string;
   orderStatus: string;
+  deliveryInfo?: CustomerOrderDeliveryInfo | null;
   items: CustomerOrderItem[];
 }
 

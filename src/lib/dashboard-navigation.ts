@@ -83,6 +83,16 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
         label: "Add Product",
         href: "/dashboard/store-manager/add-product",
         icon: PackagePlus,
+      },
+      {
+        label: "Orders",
+        href: "/dashboard/store-manager/orders",
+        icon: Package,
+      },
+      {
+        label: "My Profile",
+        href: "/dashboard/store-manager/profile",
+        icon: UserRound,
       }
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CategoryFilter } from "@/components/shop/category-filter";
 import { ProductCard } from "@/components/shop/product-card";
 import {
@@ -11,8 +11,17 @@ import {
 import { fetchShopProducts } from "@/services/shop-products";
 import type { Product } from "@/types/product";
 
+function toCategorySlug(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function ShopCatalog() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const hasAppliedInitialQueryRef = useRef<boolean>(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +48,7 @@ export function ShopCatalog() {
   }, [products, selectedCategory]);
 
   const handleSelectCategory = useCallback((category: string) => {
+    hasAppliedInitialQueryRef.current = true;
     setSelectedCategory(category);
   }, []);
 
@@ -57,6 +67,29 @@ export function ShopCatalog() {
           signal: controller.signal,
         });
         setProducts(items);
+
+        if (!hasAppliedInitialQueryRef.current) {
+          hasAppliedInitialQueryRef.current = true;
+          const rawParam =
+            typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("category")
+              : null;
+          const query = rawParam?.trim().toLowerCase();
+
+          if (query) {
+            const matched = items
+              .map((product) => product.category)
+              .find(
+                (category) =>
+                  category.toLowerCase() === query ||
+                  toCategorySlug(category) === query
+              );
+
+            if (matched) {
+              setSelectedCategory(matched);
+            }
+          }
+        }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
           return;

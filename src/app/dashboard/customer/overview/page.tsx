@@ -16,6 +16,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  computeCustomerOverviewStats,
+  isPartiallyCancelledOrder,
+  type CustomerOverviewStats,
+} from "@/lib/customer-orders";
 import { cn } from "@/lib/utils";
 import { getCustomerOrders } from "@/services/orders";
 import type { CustomerOrderListItem } from "@/types/order";
@@ -34,12 +39,7 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
   UNPAID: "bg-amber-100 text-amber-800",
 };
 
-interface OverviewStats {
-  total: number;
-  pending: number;
-  completed: number;
-  cancelled: number;
-}
+type OverviewStats = CustomerOverviewStats;
 
 function getDisplayOrderNumber(orderId: string): string {
   return orderId.slice(-6).toUpperCase();
@@ -289,6 +289,7 @@ function RecentOrdersSection({
       ) : (
         <ul className="divide-y divide-border/70">
           {orders.map((order) => {
+            const isPartialCancelled = isPartiallyCancelledOrder(order);
             const orderStatusStyle =
               ORDER_STATUS_STYLES[order.orderStatus] ??
               "bg-muted text-charcoal";
@@ -339,6 +340,11 @@ function RecentOrdersSection({
                   >
                     {order.orderStatus}
                   </span>
+                  {isPartialCancelled && (
+                    <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                      Partially Cancelled
+                    </span>
+                  )}
                   <p className="ml-auto min-w-20 text-right text-base font-bold text-forest tabular-nums sm:ml-2">
                     {formatPrice(total)}
                   </p>
@@ -397,27 +403,8 @@ export default function CustomerOverviewPage() {
   }, []);
 
   const { stats, recentOrders } = useMemo(() => {
-    let pending = 0;
-    let completed = 0;
-    let cancelled = 0;
-
-    for (const order of orders) {
-      if (order.orderStatus === "PENDING") {
-        pending += 1;
-      } else if (order.orderStatus === "CONFIRMED") {
-        completed += 1;
-      } else if (order.orderStatus === "CANCELLED") {
-        cancelled += 1;
-      }
-    }
-
     return {
-      stats: {
-        total: orders.length,
-        pending,
-        completed,
-        cancelled,
-      } satisfies OverviewStats,
+      stats: computeCustomerOverviewStats(orders),
       recentOrders: orders.slice(0, RECENT_ORDERS_LIMIT),
     };
   }, [orders]);

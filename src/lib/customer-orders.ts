@@ -85,3 +85,60 @@ export function isOrderCancellable(order: CustomerOrderStatusLike): boolean {
 export function isOrderPayable(order: CustomerOrderStatusLike): boolean {
   return isOrderCancellable(order) && !hasCancelledStorePortion(order);
 }
+
+export function isPartiallyCancelledOrder(
+  order: CustomerOrderStatusLike
+): boolean {
+  if (order.orderStatus === "CANCELLED") {
+    return false;
+  }
+
+  const storeStatuses = getCustomerOrderStoreStatuses(order);
+  if (storeStatuses.length < 2) {
+    return false;
+  }
+
+  const hasCancelled = storeStatuses.some(
+    (store) => store.status === "CANCELLED"
+  );
+  const hasNonCancelled = storeStatuses.some(
+    (store) => store.status !== "CANCELLED"
+  );
+
+  return hasCancelled && hasNonCancelled;
+}
+
+export interface CustomerOverviewStats {
+  total: number;
+  pending: number;
+  completed: number;
+  cancelled: number;
+}
+
+export function computeCustomerOverviewStats(
+  orders: CustomerOrderStatusLike[]
+): CustomerOverviewStats {
+  let pending = 0;
+  let completed = 0;
+  let cancelled = 0;
+
+  for (const order of orders) {
+    if (order.orderStatus === "CANCELLED") {
+      cancelled += 1;
+    } else if (order.orderStatus === "PENDING") {
+      pending += 1;
+    } else if (
+      order.orderStatus === "CONFIRMED" &&
+      !isPartiallyCancelledOrder(order)
+    ) {
+      completed += 1;
+    }
+  }
+
+  return {
+    total: orders.length,
+    pending,
+    completed,
+    cancelled,
+  };
+}

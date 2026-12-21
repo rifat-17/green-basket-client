@@ -376,6 +376,7 @@ function OrderTableRows({
                       <OrderStatusActions
                         orderId={order._id}
                         orderStatus={order.orderStatus}
+                        paymentStatus={order.paymentStatus}
                         statusVersion={order.statusVersion}
                         onUpdated={onOrderUpdated}
                       />
@@ -454,6 +455,7 @@ function OrderTableRows({
                 <OrderStatusActions
                   orderId={order._id}
                   orderStatus={order.orderStatus}
+                  paymentStatus={order.paymentStatus}
                   statusVersion={order.statusVersion}
                   onUpdated={onOrderUpdated}
                 />

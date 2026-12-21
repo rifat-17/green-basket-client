@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CancelStoreOrderDialog } from "@/components/store-manager/orders/cancel-store-order-dialog";
 import { ApiError } from "@/lib/api-client";
+import { canStoreManagerCancelOrder } from "@/lib/store-manager-orders";
 import { cn } from "@/lib/utils";
 import {
   updateStoreOrderStatus,
@@ -52,6 +53,7 @@ const NEXT_ACTION_BY_STATUS: Partial<
 export interface OrderStatusActionsProps {
   orderId: string;
   orderStatus: StoreOrderStatus | null;
+  paymentStatus?: string | null;
   statusVersion: number;
   onUpdated?: (response: UpdateStoreOrderStatusResponse) => void;
 }
@@ -73,6 +75,7 @@ const STALE_CONFLICT_MESSAGE =
 export function OrderStatusActions({
   orderId,
   orderStatus,
+  paymentStatus,
   statusVersion,
   onUpdated,
 }: OrderStatusActionsProps) {
@@ -101,6 +104,7 @@ export function OrderStatusActions({
   const action = activeStatus
     ? NEXT_ACTION_BY_STATUS[activeStatus] ?? null
     : null;
+  const canCancel = canStoreManagerCancelOrder(paymentStatus);
 
   if (!action && !successMessage && !errorMessage) {
     return null;
@@ -208,17 +212,19 @@ export function OrderStatusActions({
             )}
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCancelDialogOpen(true)}
-            disabled={isUpdating}
-            className="h-8 gap-1.5 rounded-full border-destructive/30 px-3.5 font-semibold text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-70"
-          >
-            <Ban className="size-3.5" aria-hidden="true" />
-            Cancel
-          </Button>
+          {canCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCancelDialogOpen(true)}
+              disabled={isUpdating}
+              className="h-8 gap-1.5 rounded-full border-destructive/30 px-3.5 font-semibold text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-70"
+            >
+              <Ban className="size-3.5" aria-hidden="true" />
+              Cancel
+            </Button>
+          )}
         </div>
       )}
 
@@ -254,7 +260,7 @@ export function OrderStatusActions({
         </div>
       )}
 
-      {isCancelDialogOpen && (
+      {canCancel && isCancelDialogOpen && (
         <CancelStoreOrderDialog
           orderId={orderId}
           statusVersion={activeVersion}

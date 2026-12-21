@@ -32,9 +32,28 @@ export interface StoreManagerRecentOrder {
   items: StoreManagerRecentOrderItem[];
 }
 
+export interface StoreManagerAssignedStore {
+  id: string;
+  name: string | null;
+}
+
+export interface StoreManagerDailySalesPoint {
+  date: string;
+  sales: number;
+  orders: number;
+}
+
+export interface StoreManagerOrderStatusBreakdownItem {
+  status: StoreOrderStatus;
+  count: number;
+}
+
 export interface StoreManagerOverview extends StoreManagerOverviewStats {
+  store?: StoreManagerAssignedStore;
   stats: StoreManagerOverviewStats;
   recentOrders: StoreManagerRecentOrder[];
+  dailySales?: StoreManagerDailySalesPoint[];
+  orderStatusBreakdown?: StoreManagerOrderStatusBreakdownItem[];
 }
 
 export interface GetStoreManagerOverviewParams {

@@ -1,8 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, LayoutDashboard, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  LayoutDashboard,
+  RefreshCw,
+  Store,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OverviewCharts } from "@/components/store-manager/overview/overview-charts";
 import { OverviewStats } from "@/components/store-manager/overview/overview-stats";
 import { RecentOrders } from "@/components/store-manager/overview/recent-orders";
 import {
@@ -33,6 +39,15 @@ function OverviewLoadingSkeleton() {
               <div className="size-11 animate-pulse rounded-2xl bg-muted" />
             </div>
           </div>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-72 animate-pulse rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+          />
         ))}
       </div>
 
@@ -196,7 +211,17 @@ export default function StoreManagerOverviewPage() {
         />
       ) : (
         <div className="space-y-6">
+          {overview.store?.name ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-forest/15 bg-card px-4 py-2 text-sm font-semibold text-forest shadow-xs">
+              <Store className="size-4 shrink-0" aria-hidden="true" />
+              <span>Assigned Store: {overview.store.name}</span>
+            </div>
+          ) : null}
           <OverviewStats stats={stats} />
+          <OverviewCharts
+            dailySales={overview.dailySales ?? []}
+            orderStatusBreakdown={overview.orderStatusBreakdown ?? []}
+          />
           <RecentOrders orders={overview.recentOrders} />
         </div>
       )}

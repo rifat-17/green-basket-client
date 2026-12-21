@@ -31,10 +31,20 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  getCustomerOrderStoreStatuses,
+  hasCancelledStorePortion,
+  isOrderCancellable,
+  isOrderPayable,
+  type NormalizedCustomerOrderStoreStatus,
+} from "@/lib/customer-orders";
 import { cn } from "@/lib/utils";
 import { cancelCustomerOrder, getCustomerOrders } from "@/services/orders";
 import { createCheckoutSession } from "@/services/payments";
-import type { CustomerOrderListItem, CustomerOrderItem } from "@/types/order";
+import type {
+  CustomerOrderItem,
+  CustomerOrderListItem,
+} from "@/types/order";
 import { formatPrice } from "@/types/product";
 
 const ORDERS_PER_PAGE = 10;
@@ -62,6 +72,16 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
   UNPAID: "bg-amber-100 text-amber-800",
 };
 
+const STORE_STATUS_STYLES: Record<string, string> = {
+  PENDING: "bg-lime/25 text-forest",
+  CONFIRMED: "bg-forest text-cream",
+  PROCESSING: "bg-amber-100 text-amber-800",
+  READY_FOR_PICKUP: "bg-secondary text-forest",
+  OUT_FOR_DELIVERY: "bg-accent text-forest",
+  DELIVERED: "bg-lime/40 text-forest",
+  CANCELLED: "bg-destructive/10 text-destructive",
+};
+
 function getDisplayOrderNumber(orderId: string): string {
   return orderId.slice(-6).toUpperCase();
 }
@@ -87,6 +107,17 @@ function getOrderStoreLabel(items: CustomerOrderItem[]): string {
   return "Multiple stores";
 }
 
+function getStoreDisplayName(
+  store: NormalizedCustomerOrderStoreStatus
+): string {
+  const storeName = store.storeName?.trim();
+  if (storeName) {
+    return storeName;
+  }
+
+  return store.storeId ? "Store" : "Unresolved store";
+}
+
 function formatOrderDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
@@ -97,10 +128,6 @@ function formatOrderDate(value: string): string {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
-}
-
-function canCancelOrder(order: CustomerOrderListItem): boolean {
-  return order.orderStatus === "PENDING" && order.paymentStatus === "UNPAID";
 }
 
 function OrdersLoadingSkeleton() {
@@ -215,6 +242,13 @@ function OrderCard({
 }: OrderCardProps) {
   const orderNumber = getDisplayOrderNumber(order._id);
   const storeLabel = getOrderStoreLabel(order.items);
+  const storeStatuses = getCustomerOrderStoreStatuses(order);
+  const cancelledStoreStatuses = storeStatuses.filter(
+    (store) => store.status === "CANCELLED"
+  );
+  const hasCancelledStore = hasCancelledStorePortion(order);
+  const canCancel = isOrderCancellable(order);
+  const canPay = isOrderPayable(order);
   const orderStatusStyle =
     ORDER_STATUS_STYLES[order.orderStatus] ?? "bg-muted text-charcoal";
   const paymentStatusStyle =
@@ -256,6 +290,30 @@ function OrderCard({
           </span>
         </div>
       </div>
+
+      {hasCancelledStore && order.orderStatus !== "CANCELLED" && (
+        <div
+          role="status"
+          className="mt-4 flex items-start gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <AlertTriangle
+            className="mt-0.5 size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold text-charcoal">
+              Part of this order was cancelled
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {cancelledStoreStatuses.length > 0
+                ? `${cancelledStoreStatuses
+                    .map((store) => getStoreDisplayName(store))
+                    .join(", ")} cancelled. Unaffected stores continue as shown below.`
+                : "One or more store portions were cancelled. Unaffected stores continue as shown below."}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 rounded-2xl border border-border/70 bg-cream/70 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -318,6 +376,60 @@ function OrderCard({
           </div>
         )}
 
+        {storeStatuses.length > 0 && (
+          <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
+            <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              Store fulfillment
+            </p>
+            <ul className="space-y-1.5">
+              {storeStatuses.map((store, index) => {
+                const isCancelled = store.status === "CANCELLED";
+                const statusStyle =
+                  STORE_STATUS_STYLES[store.status] ??
+                  "bg-muted text-charcoal";
+
+                return (
+                  <li
+                    key={`${store.storeId ?? store.storeName ?? "store"}-${index}`}
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm",
+                      isCancelled
+                        ? "border-destructive/25 bg-destructive/5"
+                        : "border-border/70 bg-background/60"
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <Store
+                        className={cn(
+                          "size-3.5 shrink-0",
+                          isCancelled ? "text-destructive" : "text-forest"
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={cn(
+                          "truncate font-medium text-charcoal",
+                          isCancelled && "text-muted-foreground line-through"
+                        )}
+                      >
+                        {getStoreDisplayName(store)}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                        statusStyle
+                      )}
+                    >
+                      {store.status}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
         {order.items.length > 0 && (
           <ul className="mt-3 space-y-2 border-t border-border/70 pt-3 text-sm text-charcoal">
             {order.items.map((item, index) => {
@@ -326,20 +438,48 @@ function OrderCard({
               const hasSubtotal =
                 typeof item.subtotal === "number" &&
                 Number.isFinite(item.subtotal);
+              const matchingStoreStatus = storeStatuses.find(
+                (store) =>
+                  store.storeId != null &&
+                  item.storeId != null &&
+                  store.storeId === item.storeId
+              );
+              const itemStoreStatus =
+                item.storeStatus ?? matchingStoreStatus?.status ?? null;
+              const isItemCancelled = itemStoreStatus === "CANCELLED";
 
               return (
                 <li
                   key={`${item.name ?? "item"}-${index}`}
-                  className="flex items-start justify-between gap-4"
+                  className={cn(
+                    "flex items-start justify-between gap-4",
+                    isItemCancelled && "opacity-80"
+                  )}
                 >
                   <div className="min-w-0">
                     <span className="flex items-start gap-2">
                       <Package
-                        className="mt-0.5 size-3.5 shrink-0 text-forest"
+                        className={cn(
+                          "mt-0.5 size-3.5 shrink-0",
+                          isItemCancelled ? "text-destructive" : "text-forest"
+                        )}
                         aria-hidden="true"
                       />
-                      <span className="min-w-0 break-words font-medium">
-                        {item.name?.trim() || "Unnamed item"}
+                      <span className="flex min-w-0 flex-wrap items-center gap-2">
+                        <span
+                          className={cn(
+                            "min-w-0 break-words font-medium",
+                            isItemCancelled &&
+                              "text-muted-foreground line-through"
+                          )}
+                        >
+                          {item.name?.trim() || "Unnamed item"}
+                        </span>
+                        {isItemCancelled && (
+                          <span className="inline-flex items-center rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-destructive uppercase">
+                            Cancelled
+                          </span>
+                        )}
                       </span>
                     </span>
                     <p className="mt-0.5 pl-5.5 text-xs text-muted-foreground tabular-nums">
@@ -349,7 +489,12 @@ function OrderCard({
                     </p>
                   </div>
 
-                  <span className="shrink-0 font-semibold text-charcoal tabular-nums">
+                  <span
+                    className={cn(
+                      "shrink-0 font-semibold text-charcoal tabular-nums",
+                      isItemCancelled && "text-muted-foreground line-through"
+                    )}
+                  >
                     {hasSubtotal
                       ? formatPrice(item.subtotal!)
                       : `× ${item.quantity}`}
@@ -372,30 +517,36 @@ function OrderCard({
           </p>
         </div>
 
-        {canCancelOrder(order) && (
+        {canCancel && (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Button
-              type="button"
-              size="sm"
-              disabled={isAnyPaying}
-              onClick={() => onPayNow(order)}
-              className="h-9 w-full gap-2 rounded-full bg-forest px-4 text-cream shadow-sm hover:bg-forest/90 disabled:opacity-70 sm:w-auto"
-            >
-              {isPaying ? (
-                <>
-                  <Loader2
-                    className="size-3.5 animate-spin"
-                    aria-hidden="true"
-                  />
-                  Redirecting...
-                </>
-              ) : (
-                <>
-                  <CreditCard className="size-3.5" aria-hidden="true" />
-                  Pay Now
-                </>
-              )}
-            </Button>
+            {canPay ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={isAnyPaying}
+                onClick={() => onPayNow(order)}
+                className="h-9 w-full gap-2 rounded-full bg-forest px-4 text-cream shadow-sm hover:bg-forest/90 disabled:opacity-70 sm:w-auto"
+              >
+                {isPaying ? (
+                  <>
+                    <Loader2
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    Redirecting...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="size-3.5" aria-hidden="true" />
+                    Pay Now
+                  </>
+                )}
+              </Button>
+            ) : (
+              <p className="max-w-xs text-xs font-medium leading-relaxed text-destructive sm:text-right">
+                Pay Now is unavailable because part of this order was cancelled.
+              </p>
+            )}
 
             <Button
               type="button"
@@ -645,7 +796,7 @@ export default function CustomerOrdersPage() {
   }, []);
 
   const handlePayNow = useCallback(async (order: CustomerOrderListItem) => {
-    if (payingRef.current || !canCancelOrder(order)) {
+    if (payingRef.current || !isOrderPayable(order)) {
       return;
     }
 

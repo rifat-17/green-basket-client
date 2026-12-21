@@ -31,6 +31,13 @@ export interface OrderStatusResponse {
   totalAmount: number;
   paidAt: string | null;
   createdAt: string;
+  storeStatuses: CustomerOrderStoreStatus[];
+}
+
+export interface CustomerOrderStoreStatus {
+  storeId: string | null;
+  storeName: string | null;
+  status: string;
 }
 
 export interface CustomerOrderItem {
@@ -38,7 +45,9 @@ export interface CustomerOrderItem {
   price?: number | null;
   quantity: number;
   subtotal?: number | null;
+  storeId: string | null;
   storeName: string | null;
+  storeStatus: string | null;
 }
 
 export interface CustomerOrderDeliveryInfo {
@@ -56,6 +65,7 @@ export interface CustomerOrderListItem {
   orderStatus: string;
   deliveryInfo?: CustomerOrderDeliveryInfo | null;
   items: CustomerOrderItem[];
+  storeStatuses: CustomerOrderStoreStatus[];
 }
 
 export type CustomerOrdersResponse = CustomerOrderListItem[];

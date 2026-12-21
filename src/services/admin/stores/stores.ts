@@ -1,4 +1,4 @@
-import { apiGet, apiPatch } from "@/lib/api-client";
+import { apiGet, apiPatch, apiPost } from "@/lib/api-client";
 
 export interface AdminStoreAssignedManager {
   id: string;
@@ -12,11 +12,25 @@ export interface AdminStore {
   id: string;
   _id: string;
   name: string | null;
+  description: string | null;
+  logo: string | null;
+  address: string | null;
+  contactNumber: string | null;
+  email: string | null;
   isActive: boolean;
   managerId: string | null;
   manager: AdminStoreAssignedManager | null;
   createdAt: string | null;
   updatedAt: string | null;
+}
+
+export interface CreateAdminStorePayload {
+  name: string;
+  description: string;
+  address: string;
+  contactNumber: string;
+  logo: string | null;
+  email: string | null;
 }
 
 export interface GetAdminStoresParams {
@@ -30,6 +44,15 @@ export function getAdminStores({
   signal,
 }: GetAdminStoresParams = {}): Promise<AdminStore[]> {
   return apiGet<AdminStore[]>("/stores/admin", { signal });
+}
+
+/**
+ * Creates a new store from the Admin dashboard.
+ */
+export function createAdminStore(
+  payload: CreateAdminStorePayload
+): Promise<AdminStore> {
+  return apiPost<AdminStore>("/stores", payload);
 }
 
 /**

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, RefreshCw, Warehouse } from "lucide-react";
+import { AlertCircle, Plus, RefreshCw, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CreateStoreDialog } from "@/components/admin/stores/create-store-dialog";
 import {
   StoreManagerAssignmentDialog,
   type StoreManagerDialogMode,
@@ -104,6 +105,7 @@ export default function AdminStoresPage() {
     store: AdminStore;
     mode: StoreManagerDialogMode;
   } | null>(null);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -157,21 +159,37 @@ export default function AdminStoresPage() {
     setReloadToken((token) => token + 1);
   }, []);
 
+  const handleCreateSuccess = useCallback(() => {
+    setIsCreateDialogOpen(false);
+    setReloadToken((token) => token + 1);
+  }, []);
+
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mb-6 flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime shadow-sm shadow-forest/20">
-          <Warehouse className="size-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-charcoal">
-            Manage Stores
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            View marketplace stores and assign, change, or unassign active store
-            managers.
-          </p>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime shadow-sm shadow-forest/20">
+            <Warehouse className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-charcoal">
+              Manage Stores
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              View marketplace stores and assign, change, or unassign active
+              store managers.
+            </p>
+          </div>
         </div>
+
+        <Button
+          type="button"
+          onClick={() => setIsCreateDialogOpen(true)}
+          className="h-10 shrink-0 gap-2 self-start rounded-full bg-forest px-5 font-semibold text-cream shadow-sm hover:bg-forest/90 sm:self-auto"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          Create Store
+        </Button>
       </div>
 
       {status === "loading" ? (
@@ -194,6 +212,13 @@ export default function AdminStoresPage() {
           mode={dialogState.mode}
           onClose={() => setDialogState(null)}
           onSuccess={handleDialogSuccess}
+        />
+      )}
+
+      {isCreateDialogOpen && (
+        <CreateStoreDialog
+          onClose={() => setIsCreateDialogOpen(false)}
+          onSuccess={handleCreateSuccess}
         />
       )}
     </div>

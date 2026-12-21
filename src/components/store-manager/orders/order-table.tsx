@@ -6,12 +6,14 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Eye,
   PackageOpen,
   RefreshCw,
   ShoppingBag,
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OrderDetailsDialog } from "@/components/store-manager/orders/order-details-dialog";
 import { OrderStatusActions } from "@/components/store-manager/orders/order-status-actions";
 import { cn } from "@/lib/utils";
 import {
@@ -293,9 +295,11 @@ function OrdersPagination({
 function OrderTableRows({
   orders,
   onOrderUpdated,
+  onViewDetails,
 }: {
   orders: StoreOrder[];
   onOrderUpdated: (response: UpdateStoreOrderStatusResponse) => void;
+  onViewDetails: (order: StoreOrder) => void;
 }) {
   return (
     <>
@@ -372,7 +376,17 @@ function OrderTableRows({
                     />
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onViewDetails(order)}
+                        className="h-8 gap-1.5 rounded-full border-forest/20 px-3 font-semibold text-forest hover:border-forest/40 hover:bg-forest/5"
+                      >
+                        <Eye className="size-3.5" aria-hidden="true" />
+                        Details
+                      </Button>
                       <OrderStatusActions
                         orderId={order._id}
                         orderStatus={order.orderStatus}
@@ -450,8 +464,18 @@ function OrderTableRows({
               </div>
             </dl>
 
-            {hasStatusAction(order.orderStatus) && (
-              <div className="mt-4 border-t border-border/70 pt-3">
+            <div className="mt-4 flex flex-col gap-2.5 border-t border-border/70 pt-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onViewDetails(order)}
+                className="h-9 w-full gap-1.5 rounded-full border-forest/20 font-semibold text-forest hover:border-forest/40 hover:bg-forest/5"
+              >
+                <Eye className="size-3.5" aria-hidden="true" />
+                View Order Details
+              </Button>
+              {hasStatusAction(order.orderStatus) && (
                 <OrderStatusActions
                   orderId={order._id}
                   orderStatus={order.orderStatus}
@@ -459,8 +483,8 @@ function OrderTableRows({
                   statusVersion={order.statusVersion}
                   onUpdated={onOrderUpdated}
                 />
-              </div>
-            )}
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -477,6 +501,7 @@ export function OrderTable() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [reloadToken, setReloadToken] = useState(0);
+  const [selectedOrder, setSelectedOrder] = useState<StoreOrder | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -538,6 +563,18 @@ export function OrderTable() {
             : order
         )
       );
+      setSelectedOrder((current) =>
+        current && current._id === response._id
+          ? {
+              ...current,
+              orderStatus: response.orderStatus,
+              statusVersion:
+                typeof response.statusVersion === "number"
+                  ? response.statusVersion
+                  : current.statusVersion,
+            }
+          : current
+      );
       setReloadToken((token) => token + 1);
     },
     []
@@ -565,13 +602,21 @@ export function OrderTable() {
 
   return (
     <div className="space-y-5">
-      <OrderTableRows orders={orders} onOrderUpdated={handleOrderUpdated} />
+      <OrderTableRows
+        orders={orders}
+        onOrderUpdated={handleOrderUpdated}
+        onViewDetails={setSelectedOrder}
+      />
       {pagination && (
         <OrdersPagination
           pagination={pagination}
           onPageChange={handlePageChange}
         />
       )}
+      <OrderDetailsDialog
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+      />
     </div>
   );
 }

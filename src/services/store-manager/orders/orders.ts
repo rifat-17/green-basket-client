@@ -18,10 +18,18 @@ export interface StoreOrderItem {
   storeName: string | null;
 }
 
+export interface StoreOrderDeliveryInfo {
+  customerName: string | null;
+  contactNumber: string | null;
+  address: string | null;
+}
+
 export interface StoreOrder {
   _id: string;
   customerName: string | null;
+  deliveryInfo?: StoreOrderDeliveryInfo | null;
   createdAt: string | null;
+  paidAt?: string | null;
   items: StoreOrderItem[];
   storeSubtotal: number;
   paymentStatus: string | null;

@@ -31,7 +31,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useCart } from "@/context/cart-context";
+import { ApiError } from "@/lib/api-client";
 import {
+  canVerifyOrderPayment,
   getCustomerOrderStoreStatuses,
   hasCancelledStorePortion,
   isOrderCancellable,
@@ -40,7 +43,10 @@ import {
 } from "@/lib/customer-orders";
 import { cn } from "@/lib/utils";
 import { cancelCustomerOrder, getCustomerOrders } from "@/services/orders";
-import { createCheckoutSession } from "@/services/payments";
+import {
+  createCheckoutSession,
+  verifyCheckoutSession,
+} from "@/services/payments";
 import type {
   CustomerOrderItem,
   CustomerOrderListItem,
@@ -228,16 +234,20 @@ function OrdersErrorState({
 interface OrderCardProps {
   order: CustomerOrderListItem;
   isPaying: boolean;
-  isAnyPaying: boolean;
+  isVerifying: boolean;
+  isActionBusy: boolean;
   onPayNow: (order: CustomerOrderListItem) => void;
+  onVerifyPayment: (order: CustomerOrderListItem) => void;
   onRequestCancel: (order: CustomerOrderListItem) => void;
 }
 
 function OrderCard({
   order,
   isPaying,
-  isAnyPaying,
+  isVerifying,
+  isActionBusy,
   onPayNow,
+  onVerifyPayment,
   onRequestCancel,
 }: OrderCardProps) {
   const orderNumber = getDisplayOrderNumber(order._id);
@@ -249,6 +259,7 @@ function OrderCard({
   const hasCancelledStore = hasCancelledStorePortion(order);
   const canCancel = isOrderCancellable(order);
   const canPay = isOrderPayable(order);
+  const canVerifyPayment = canVerifyOrderPayment(order);
   const orderStatusStyle =
     ORDER_STATUS_STYLES[order.orderStatus] ?? "bg-muted text-charcoal";
   const paymentStatusStyle =
@@ -518,30 +529,61 @@ function OrderCard({
         </div>
 
         {canCancel && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
             {canPay ? (
-              <Button
-                type="button"
-                size="sm"
-                disabled={isAnyPaying}
-                onClick={() => onPayNow(order)}
-                className="h-9 w-full gap-2 rounded-full bg-forest px-4 text-cream shadow-sm hover:bg-forest/90 disabled:opacity-70 sm:w-auto"
-              >
-                {isPaying ? (
-                  <>
-                    <Loader2
-                      className="size-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
-                    Redirecting...
-                  </>
-                ) : (
-                  <>
-                    <CreditCard className="size-3.5" aria-hidden="true" />
-                    Pay Now
-                  </>
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isActionBusy}
+                  onClick={() => onPayNow(order)}
+                  className="h-9 w-full gap-2 rounded-full bg-forest px-4 text-cream shadow-sm hover:bg-forest/90 disabled:opacity-70 sm:w-auto"
+                >
+                  {isPaying ? (
+                    <>
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Redirecting...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="size-3.5" aria-hidden="true" />
+                      Pay Now
+                    </>
+                  )}
+                </Button>
+
+                {canVerifyPayment && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isActionBusy}
+                    onClick={() => onVerifyPayment(order)}
+                    className="h-9 w-full gap-2 rounded-full border-forest/25 px-4 text-forest hover:border-forest/40 hover:bg-forest/5 disabled:opacity-70 sm:w-auto"
+                  >
+                    {isVerifying ? (
+                      <>
+                        <Loader2
+                          className="size-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                        Verify Payment
+                      </>
+                    )}
+                  </Button>
                 )}
-              </Button>
+              </>
             ) : (
               <p className="max-w-xs text-xs font-medium leading-relaxed text-destructive sm:text-right">
                 Pay Now is unavailable because part of this order was cancelled.
@@ -552,7 +594,7 @@ function OrderCard({
               type="button"
               variant="outline"
               size="sm"
-              disabled={isAnyPaying}
+              disabled={isActionBusy}
               onClick={() => onRequestCancel(order)}
               className="h-9 w-full gap-2 rounded-full border-destructive/30 px-4 text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-70 sm:w-auto"
             >
@@ -732,6 +774,7 @@ function CancelOrderDialog({
 }
 
 export default function CustomerOrdersPage() {
+  const { refreshCart } = useCart();
   const [orders, setOrders] = useState<CustomerOrderListItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -740,6 +783,8 @@ export default function CustomerOrdersPage() {
     useState<CustomerOrderListItem | null>(null);
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const payingRef = useRef(false);
+  const [verifyingOrderId, setVerifyingOrderId] = useState<string | null>(null);
+  const verifyingRef = useRef(false);
   const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>("ALL");
   const [currentPage, setCurrentPage] = useState<number>(1);
 
@@ -796,7 +841,7 @@ export default function CustomerOrdersPage() {
   }, []);
 
   const handlePayNow = useCallback(async (order: CustomerOrderListItem) => {
-    if (payingRef.current || !isOrderPayable(order)) {
+    if (payingRef.current || verifyingRef.current || !isOrderPayable(order)) {
       return;
     }
 
@@ -821,6 +866,59 @@ export default function CustomerOrdersPage() {
       setPayingOrderId(null);
     }
   }, []);
+
+  const handleVerifyPayment = useCallback(
+    async (order: CustomerOrderListItem) => {
+      const sessionId = order.stripeSessionId?.trim();
+      if (
+        verifyingRef.current ||
+        payingRef.current ||
+        !canVerifyOrderPayment(order) ||
+        !sessionId
+      ) {
+        return;
+      }
+
+      verifyingRef.current = true;
+      setVerifyingOrderId(order._id);
+
+      try {
+        const result = await verifyCheckoutSession({
+          orderId: order._id,
+          sessionId,
+        });
+
+        if (result.paymentStatus !== "PAID") {
+          toast.error(
+            "Payment is not completed yet. You can continue with Pay Now."
+          );
+          return;
+        }
+
+        await refreshOrders();
+        void refreshCart();
+        toast.success(
+          result.alreadyProcessed
+            ? "Payment was already confirmed for this order."
+            : "Payment verified and order confirmed."
+        );
+      } catch (err) {
+        const message =
+          err instanceof ApiError || err instanceof Error
+            ? err.message
+            : "Unable to verify payment right now. Please try again.";
+        toast.error(message);
+
+        if (err instanceof ApiError && err.status === 409) {
+          await refreshOrders();
+        }
+      } finally {
+        verifyingRef.current = false;
+        setVerifyingOrderId(null);
+      }
+    },
+    [refreshCart, refreshOrders]
+  );
 
   const handleRequestCancel = useCallback((order: CustomerOrderListItem) => {
     setOrderToCancel(order);
@@ -980,8 +1078,12 @@ export default function CustomerOrdersPage() {
                     key={order._id}
                     order={order}
                     isPaying={payingOrderId === order._id}
-                    isAnyPaying={payingOrderId !== null}
+                    isVerifying={verifyingOrderId === order._id}
+                    isActionBusy={
+                      payingOrderId !== null || verifyingOrderId !== null
+                    }
                     onPayNow={handlePayNow}
+                    onVerifyPayment={handleVerifyPayment}
                     onRequestCancel={handleRequestCancel}
                   />
                 ))}

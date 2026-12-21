@@ -19,6 +19,7 @@ export interface CustomerOrderItemStatusLike {
 export interface CustomerOrderStatusLike {
   orderStatus: string;
   paymentStatus: string;
+  stripeSessionId?: string | null;
   storeStatuses?: CustomerOrderStoreStatusLike[] | null;
   items?: CustomerOrderItemStatusLike[] | null;
 }
@@ -84,6 +85,14 @@ export function isOrderCancellable(order: CustomerOrderStatusLike): boolean {
 
 export function isOrderPayable(order: CustomerOrderStatusLike): boolean {
   return isOrderCancellable(order) && !hasCancelledStorePortion(order);
+}
+
+export function canVerifyOrderPayment(order: CustomerOrderStatusLike): boolean {
+  return (
+    isOrderPayable(order) &&
+    typeof order.stripeSessionId === "string" &&
+    order.stripeSessionId.trim().length > 0
+  );
 }
 
 export function isPartiallyCancelledOrder(

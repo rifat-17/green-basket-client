@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  canVerifyOrderPayment,
   computeCustomerOverviewStats,
   getCustomerOrderStoreStatuses,
   hasCancelledStorePortion,
@@ -151,4 +152,55 @@ test("identifies partially cancelled mixed-store orders and excludes them from c
     completed: 1,
     cancelled: 1,
   });
+});
+
+test("allows Verify Payment only for payable PENDING + UNPAID orders with a stripeSessionId", () => {
+  assert.equal(
+    canVerifyOrderPayment({
+      orderStatus: "PENDING",
+      paymentStatus: "UNPAID",
+      stripeSessionId: "cs_test_123",
+    }),
+    true
+  );
+
+  assert.equal(
+    canVerifyOrderPayment({
+      orderStatus: "PENDING",
+      paymentStatus: "UNPAID",
+      stripeSessionId: null,
+    }),
+    false
+  );
+
+  assert.equal(
+    canVerifyOrderPayment({
+      orderStatus: "PENDING",
+      paymentStatus: "UNPAID",
+      stripeSessionId: "   ",
+    }),
+    false
+  );
+
+  assert.equal(
+    canVerifyOrderPayment({
+      orderStatus: "CONFIRMED",
+      paymentStatus: "PAID",
+      stripeSessionId: "cs_test_123",
+    }),
+    false
+  );
+
+  assert.equal(
+    canVerifyOrderPayment({
+      orderStatus: "PENDING",
+      paymentStatus: "UNPAID",
+      stripeSessionId: "cs_test_123",
+      storeStatuses: [
+        { storeId: "store-a", storeName: "Store A", status: "CANCELLED" },
+        { storeId: "store-b", storeName: "Store B", status: "PENDING" },
+      ],
+    }),
+    false
+  );
 });

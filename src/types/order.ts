@@ -60,6 +60,7 @@ export interface CustomerOrderListItem {
   _id: string;
   createdAt: string;
   paidAt?: string | null;
+  stripeSessionId?: string | null;
   totalAmount: number;
   paymentStatus: string;
   orderStatus: string;

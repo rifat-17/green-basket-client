@@ -92,13 +92,17 @@ export function RegisterForm() {
 
     try {
       const trimmedPhotoUrl = photoUrl.trim();
-      const { data, error } = await authClient.signUp.email({
+      // `role` is input: false in Better Auth and read/validated by the
+      // server-side create hook so self-signup can still choose a non-admin role.
+      const signUpPayload = {
         name: name.trim(),
         email: email.trim(),
         password,
         role,
         ...(trimmedPhotoUrl ? { image: trimmedPhotoUrl } : {}),
-      });
+      } as Parameters<typeof authClient.signUp.email>[0];
+
+      const { data, error } = await authClient.signUp.email(signUpPayload);
 
       if (error) {
         toast.error(

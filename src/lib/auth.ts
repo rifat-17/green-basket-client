@@ -3,6 +3,10 @@ import { betterAuth } from "better-auth";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import {
+    roleAdditionalField,
+    roleDatabaseHooks,
+} from "./auth-role-guard";
 
 const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db('greenBasket');
@@ -12,12 +16,7 @@ const authBaseUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
 export const auth = betterAuth({
     user: {
         additionalFields: {
-            role: {
-                type: "string",
-                required: false,
-                defaultValue: "CUSTOMER",
-                input: true,
-            },
+            role: roleAdditionalField,
             phone: {
                 type: "string",
                 required: false,
@@ -32,25 +31,7 @@ export const auth = betterAuth({
             },
         },
     },
-    databaseHooks: {
-        user: {
-            create: {
-                before: async (user) => {
-                    const requestedRole = (user as { role?: unknown }).role;
-                    const safeRole =
-                        requestedRole === "STORE_MANAGER"
-                            ? "STORE_MANAGER"
-                            : "CUSTOMER";
-                    return {
-                        data: {
-                            ...user,
-                            role: safeRole,
-                        },
-                    };
-                },
-            },
-        },
-    },
+    databaseHooks: roleDatabaseHooks,
     emailAndPassword: {
         enabled: true,
         minPasswordLength: 6,

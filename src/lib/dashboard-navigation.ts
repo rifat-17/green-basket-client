@@ -107,6 +107,11 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
         icon: Users,
       },
       {
+        label: "Manage Stores",
+        href: "/dashboard/admin/stores",
+        icon: Warehouse,
+      },
+      {
         label: "Transactions",
         href: "/dashboard/admin/transactions",
         icon: CreditCard,

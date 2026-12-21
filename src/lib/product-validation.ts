@@ -120,7 +120,12 @@ export function validateProductForm(
   }
 
   const stockRaw = values.stockQuantity.trim();
-  if (!/^\d+$/.test(stockRaw)) {
+  const stockQuantity = /^\d+$/.test(stockRaw) ? Number(stockRaw) : null;
+  if (
+    stockQuantity === null ||
+    !Number.isSafeInteger(stockQuantity) ||
+    stockQuantity < 0
+  ) {
     errors.stockQuantity = "Stock quantity must be a non-negative whole number.";
   }
 

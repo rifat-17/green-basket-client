@@ -11,8 +11,8 @@ import Image from "next/image";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   AlertCircle,
-  ImageIcon,
   Loader2,
+  PackageOpen,
   Pencil,
   RefreshCw,
   Upload,
@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { fetchActiveCategories } from "@/services/categories";
 import { updateProduct } from "@/services/store-manager/products/products";
 import type { Category } from "@/types/category";
+import { isValidImageSrc } from "@/types/product";
 import type { StoreProduct } from "@/types/store-manager/products/product";
 
 export interface EditProductDialogProps {
@@ -650,7 +651,7 @@ export function EditProductDialog({
                             <X className="size-4" aria-hidden="true" />
                           </button>
                         </>
-                      ) : product.imageUrl ? (
+                      ) : isValidImageSrc(product.imageUrl) ? (
                         <Image
                           src={product.imageUrl}
                           alt={product.name}
@@ -661,10 +662,10 @@ export function EditProductDialog({
                       ) : (
                         <div className="flex flex-col items-center px-5 text-center">
                           <span className="flex size-12 items-center justify-center rounded-2xl bg-lime/30 text-forest">
-                            <ImageIcon className="size-5" aria-hidden="true" />
+                            <PackageOpen className="size-5" aria-hidden="true" />
                           </span>
                           <p className="mt-3 text-sm font-semibold text-charcoal">
-                            No image selected
+                            No image available
                           </p>
                         </div>
                       )}

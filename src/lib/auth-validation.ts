@@ -139,3 +139,27 @@ export function getSafeCallbackUrl(
 
   return trimmed;
 }
+
+/**
+ * Resolves the post-login callback path for a protected dashboard route,
+ * preferring the requested internal pathname when it stays within `fallbackPath`.
+ */
+export function resolveDashboardCallbackPath(
+  fallbackPath: string,
+  requestedPathname: string | null | undefined
+): string {
+  const safePath = getSafeCallbackUrl(requestedPathname);
+  if (!safePath) {
+    return fallbackPath;
+  }
+
+  if (
+    safePath === fallbackPath ||
+    safePath.startsWith(`${fallbackPath}/`) ||
+    safePath.startsWith(`${fallbackPath}?`)
+  ) {
+    return safePath;
+  }
+
+  return fallbackPath;
+}

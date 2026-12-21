@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { resolveDashboardCallbackPath } from "@/lib/auth-validation";
 import {
   getDashboardRoute,
   normalizeUserRole,
@@ -24,12 +25,17 @@ export async function requireDashboardRole(
   requiredRole: UserRole,
   callbackPath: string
 ): Promise<AuthenticatedDashboardUser> {
+  const requestHeaders = await headers();
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: requestHeaders,
   });
 
   if (!session) {
-    redirect(`/login?callbackUrl=${encodeURIComponent(callbackPath)}`);
+    const returnPath = resolveDashboardCallbackPath(
+      callbackPath,
+      requestHeaders.get("x-pathname")
+    );
+    redirect(`/login?callbackUrl=${encodeURIComponent(returnPath)}`);
   }
 
   const rawRole = (session.user as { role?: unknown }).role;

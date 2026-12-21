@@ -1,3 +1,5 @@
+import StoreManagerOverviewPage from "./overview/page";
+
 export default function StoreManagerDashboardPage() {
-  return null;
+  return <StoreManagerOverviewPage />;
 }

@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  CreditCard,
   Home,
   LayoutDashboard,
   Package,
@@ -7,6 +8,7 @@ import {
   ShoppingCart,
   Store,
   UserRound,
+  Users,
   Warehouse,
 } from "lucide-react";
 import { DASHBOARD_ROUTES, type UserRole } from "@/lib/roles";
@@ -92,6 +94,26 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
       {
         label: "My Profile",
         href: "/dashboard/store-manager/profile",
+        icon: UserRound,
+      }
+    );
+  }
+
+  if (role === "ADMIN") {
+    items.push(
+      {
+        label: "Store Managers",
+        href: "/dashboard/admin/store-managers",
+        icon: Users,
+      },
+      {
+        label: "Transactions",
+        href: "/dashboard/admin/transactions",
+        icon: CreditCard,
+      },
+      {
+        label: "My Profile",
+        href: "/dashboard/admin/profile",
         icon: UserRound,
       }
     );

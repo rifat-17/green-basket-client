@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Ban, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CancelStoreOrderDialog } from "@/components/store-manager/orders/cancel-store-order-dialog";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -77,6 +78,7 @@ export function OrderStatusActions({
 }: OrderStatusActionsProps) {
   const [localState, setLocalState] = useState<LocalStatusState | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const updatingRef = useRef(false);
 
   const hasActiveOverride =
@@ -164,26 +166,60 @@ export function OrderStatusActions({
     }
   };
 
+  const handleCancelled = (response: UpdateStoreOrderStatusResponse) => {
+    const nextVersion =
+      typeof response.statusVersion === "number"
+        ? response.statusVersion
+        : activeVersion + 1;
+
+    setLocalState({
+      baseStatus: orderStatus,
+      baseVersion: statusVersion,
+      status: response.orderStatus ?? "CANCELLED",
+      version: nextVersion,
+      successMessage: "Order cancelled for your store.",
+      errorMessage: null,
+      isStaleConflict: false,
+    });
+    setIsCancelDialogOpen(false);
+    toast.success("Order cancelled for your store.");
+    onUpdated?.(response);
+  };
+
   return (
     <div className="flex flex-col items-start gap-2">
       {action && (
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => void handleUpdate()}
-          disabled={isUpdating}
-          aria-busy={isUpdating}
-          className="h-8 gap-1.5 rounded-full bg-forest px-3.5 font-semibold text-cream shadow-xs hover:bg-forest/90"
-        >
-          {isUpdating ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              Updating...
-            </>
-          ) : (
-            action.label
-          )}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => void handleUpdate()}
+            disabled={isUpdating}
+            aria-busy={isUpdating}
+            className="h-8 gap-1.5 rounded-full bg-forest px-3.5 font-semibold text-cream shadow-xs hover:bg-forest/90"
+          >
+            {isUpdating ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                Updating...
+              </>
+            ) : (
+              action.label
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsCancelDialogOpen(true)}
+            disabled={isUpdating}
+            className="h-8 gap-1.5 rounded-full border-destructive/30 px-3.5 font-semibold text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-70"
+          >
+            <Ban className="size-3.5" aria-hidden="true" />
+            Cancel
+          </Button>
+        </div>
       )}
 
       {successMessage && (
@@ -216,6 +252,15 @@ export function OrderStatusActions({
           />
           <span>{errorMessage}</span>
         </div>
+      )}
+
+      {isCancelDialogOpen && (
+        <CancelStoreOrderDialog
+          orderId={orderId}
+          statusVersion={activeVersion}
+          onClose={() => setIsCancelDialogOpen(false)}
+          onCancelled={handleCancelled}
+        />
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import {
   Package,
   PackagePlus,
   ShoppingCart,
+  Sparkles,
   Store,
   UserRound,
   Users,
@@ -65,6 +66,11 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
         href: "/dashboard/customer/cart",
         icon: ShoppingCart,
         showCartCount: true,
+      },
+      {
+        label: "AI Assistant",
+        href: "/dashboard/customer/assistant",
+        icon: Sparkles,
       },
       {
         label: "My Profile",

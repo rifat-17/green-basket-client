@@ -145,7 +145,7 @@ export function CategoryHighlights() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-lime/25 px-3 py-1 text-xs font-semibold tracking-wide text-forest uppercase">
               <LayoutGrid className="size-3.5 text-forest" aria-hidden="true" />
-              Browse Aisles
+              Browse products
             </span>
             <h2
               id="shop-by-category-heading"
@@ -249,9 +249,9 @@ export function CategoryHighlights() {
                         <h3 className="truncate text-sm font-bold text-charcoal transition-colors group-hover:text-forest sm:text-base">
                           {category.name}
                         </h3>
-                        <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                        {/* <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                           Shop aisle
-                        </p>
+                        </p> */}
                       </div>
                       <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-forest transition-colors group-hover:bg-forest group-hover:text-cream">
                         <ArrowRight className="size-4" aria-hidden="true" />

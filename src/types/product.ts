@@ -7,15 +7,19 @@ export interface Product {
   id: string;
   name: string;
   category: string;
+  categoryId?: string;
+  storeId?: string;
   description?: string;
   unit: string;
   price: number;
   discountedPrice?: number;
   discountPercentage?: number;
+  stockQuantity?: number;
   isAvailable: boolean;
   image: string;
   imageAlt: string;
   store?: ProductStoreInfo;
+  createdAt?: string;
 }
 
 export function getDiscountedPrice(

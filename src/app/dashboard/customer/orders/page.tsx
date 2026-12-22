@@ -14,6 +14,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Ban,
+  Banknote,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
@@ -35,8 +36,11 @@ import { useCart } from "@/context/cart-context";
 import { ApiError } from "@/lib/api-client";
 import {
   canVerifyOrderPayment,
+  getCustomerOrderPaymentMethodLabel,
+  getCustomerOrderPaymentStatusLabel,
   getCustomerOrderStoreStatuses,
   hasCancelledStorePortion,
+  isCashOnDeliveryOrder,
   isOrderCancellable,
   isOrderPayable,
   type NormalizedCustomerOrderStoreStatus,
@@ -257,9 +261,12 @@ function OrderCard({
     (store) => store.status === "CANCELLED"
   );
   const hasCancelledStore = hasCancelledStorePortion(order);
+  const isCashOnDelivery = isCashOnDeliveryOrder(order);
   const canCancel = isOrderCancellable(order);
   const canPay = isOrderPayable(order);
   const canVerifyPayment = canVerifyOrderPayment(order);
+  const paymentMethodLabel = getCustomerOrderPaymentMethodLabel(order);
+  const paymentStatusLabel = getCustomerOrderPaymentStatusLabel(order);
   const orderStatusStyle =
     ORDER_STATUS_STYLES[order.orderStatus] ?? "bg-muted text-charcoal";
   const paymentStatusStyle =
@@ -289,7 +296,7 @@ function OrderCard({
               paymentStatusStyle
             )}
           >
-            {order.paymentStatus}
+            {paymentStatusLabel}
           </span>
           <span
             className={cn(
@@ -335,6 +342,26 @@ function OrderCard({
             </p>
             <p className="mt-1 text-sm font-medium text-charcoal">
               {formatOrderDate(order.createdAt)}
+            </p>
+          </div>
+
+          <div>
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {isCashOnDelivery ? (
+                <Banknote
+                  className="size-3.5 text-forest"
+                  aria-hidden="true"
+                />
+              ) : (
+                <CreditCard
+                  className="size-3.5 text-forest"
+                  aria-hidden="true"
+                />
+              )}
+              Payment method
+            </p>
+            <p className="mt-1 text-sm font-medium text-charcoal">
+              {paymentMethodLabel}
             </p>
           </div>
 
@@ -584,6 +611,10 @@ function OrderCard({
                   </Button>
                 )}
               </>
+            ) : isCashOnDelivery ? (
+              <p className="max-w-xs text-xs font-medium leading-relaxed text-muted-foreground sm:text-right">
+                Pay in cash when your order is delivered.
+              </p>
             ) : (
               <p className="max-w-xs text-xs font-medium leading-relaxed text-destructive sm:text-right">
                 Pay Now is unavailable because part of this order was cancelled.
@@ -680,7 +711,7 @@ function CancelOrderDialog({
                     Cancel Order
                   </Dialog.Title>
                   <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-                    Confirm before cancelling this pending order.
+                    Confirm before cancelling this unpaid order.
                   </Dialog.Description>
                 </div>
               </div>
@@ -970,7 +1001,7 @@ export default function CustomerOrdersPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Track your GreenBasket purchases, check payment and delivery status,
-          and cancel pending unpaid orders.
+          and cancel eligible unpaid orders.
         </p>
       </section>
 

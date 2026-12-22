@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  Banknote,
   CheckCircle2,
+  CreditCard,
   MapPin,
   Phone,
   ShoppingBag,
@@ -28,6 +31,7 @@ import {
   getCustomerProfile,
   updateCustomerProfile,
 } from "@/services/customer/profile";
+import type { PaymentMethod } from "@/types/order";
 
 const CHECKOUT_FORM_ID = "checkout-delivery-form";
 
@@ -156,10 +160,13 @@ function CheckoutEmptyState() {
 }
 
 export function CheckoutView() {
-  const { items, totalCount, isHydrated, isLoading, error } = useCart();
+  const { items, totalCount, isHydrated, isLoading, error, refreshCart } =
+    useCart();
+  const router = useRouter();
 
   const [values, setValues] = useState<DeliveryFormValues>(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState<DeliveryFieldErrors>({});
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("STRIPE");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
@@ -236,6 +243,15 @@ export function CheckoutView() {
     );
   };
 
+  const isPaymentMethodLocked = isSubmitting || Boolean(createdOrderId);
+
+  const handlePaymentMethodChange = (nextMethod: PaymentMethod) => {
+    if (isPaymentMethodLocked) return;
+
+    setPaymentMethod(nextMethod);
+    setSubmitError(null);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -273,10 +289,23 @@ export function CheckoutView() {
           customerName,
           contactNumber,
           address: deliveryAddress,
+          paymentMethod,
         });
 
         orderId = order._id;
-        setCreatedOrderId(orderId);
+
+        if (paymentMethod === "STRIPE") {
+          setCreatedOrderId(orderId);
+        }
+      }
+
+      if (paymentMethod === "CASH_ON_DELIVERY") {
+        await refreshCart();
+        toast.success(
+          "Cash on Delivery order placed! Pay when your order arrives."
+        );
+        router.push("/dashboard/customer/orders");
+        return;
       }
 
       const session = await createCheckoutSession(orderId);
@@ -534,6 +563,88 @@ export function CheckoutView() {
               />
             </div>
           </div>
+
+          <fieldset
+            disabled={isPaymentMethodLocked}
+            className="mt-8 border-t border-border/70 pt-6"
+          >
+            <legend className="text-base font-bold tracking-tight text-charcoal sm:text-lg">
+              Payment Method
+            </legend>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              Choose how you would like to pay for your order.
+            </p>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label
+                htmlFor="checkout-payment-stripe"
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors",
+                  paymentMethod === "STRIPE"
+                    ? "border-forest bg-lime/15 ring-2 ring-forest/15"
+                    : "border-border hover:border-forest/40 hover:bg-forest/5",
+                  isPaymentMethodLocked && "cursor-not-allowed opacity-70"
+                )}
+              >
+                <input
+                  id="checkout-payment-stripe"
+                  type="radio"
+                  name="paymentMethod"
+                  value="STRIPE"
+                  checked={paymentMethod === "STRIPE"}
+                  onChange={() => handlePaymentMethodChange("STRIPE")}
+                  disabled={isPaymentMethodLocked}
+                  className="mt-0.5 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-charcoal">
+                    <CreditCard
+                      className="size-4 shrink-0 text-forest"
+                      aria-hidden="true"
+                    />
+                    Stripe Card
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                    Pay securely online with Stripe Checkout.
+                  </span>
+                </span>
+              </label>
+
+              <label
+                htmlFor="checkout-payment-cod"
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors",
+                  paymentMethod === "CASH_ON_DELIVERY"
+                    ? "border-forest bg-lime/15 ring-2 ring-forest/15"
+                    : "border-border hover:border-forest/40 hover:bg-forest/5",
+                  isPaymentMethodLocked && "cursor-not-allowed opacity-70"
+                )}
+              >
+                <input
+                  id="checkout-payment-cod"
+                  type="radio"
+                  name="paymentMethod"
+                  value="CASH_ON_DELIVERY"
+                  checked={paymentMethod === "CASH_ON_DELIVERY"}
+                  onChange={() => handlePaymentMethodChange("CASH_ON_DELIVERY")}
+                  disabled={isPaymentMethodLocked}
+                  className="mt-0.5 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-charcoal">
+                    <Banknote
+                      className="size-4 shrink-0 text-forest"
+                      aria-hidden="true"
+                    />
+                    Cash on Delivery
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                    Pay in cash when your groceries are delivered.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
         </form>
 
         <CheckoutSummary

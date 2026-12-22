@@ -1,7 +1,10 @@
+export type PaymentMethod = "STRIPE" | "CASH_ON_DELIVERY";
+
 export interface CreateOrderRequest {
   customerName: string;
   contactNumber: string;
   address: string;
+  paymentMethod?: PaymentMethod;
 }
 
 export interface OrderItem {
@@ -20,12 +23,14 @@ export interface Order {
   totalAmount: number;
   orderStatus: string;
   paymentStatus: string;
+  paymentMethod?: PaymentMethod;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface OrderStatusResponse {
   _id: string;
+  paymentMethod?: PaymentMethod | null;
   paymentStatus: string;
   orderStatus: string;
   totalAmount: number;
@@ -62,6 +67,7 @@ export interface CustomerOrderListItem {
   paidAt?: string | null;
   stripeSessionId?: string | null;
   totalAmount: number;
+  paymentMethod?: PaymentMethod | null;
   paymentStatus: string;
   orderStatus: string;
   deliveryInfo?: CustomerOrderDeliveryInfo | null;

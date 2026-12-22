@@ -19,6 +19,7 @@ export interface CustomerOrderItemStatusLike {
 export interface CustomerOrderStatusLike {
   orderStatus: string;
   paymentStatus: string;
+  paymentMethod?: string | null;
   stripeSessionId?: string | null;
   storeStatuses?: CustomerOrderStoreStatusLike[] | null;
   items?: CustomerOrderItemStatusLike[] | null;
@@ -79,12 +80,51 @@ export function hasCancelledStorePortion(
   return items.some((item) => item.storeStatus === "CANCELLED");
 }
 
+export function isCashOnDeliveryOrder(
+  order: CustomerOrderStatusLike
+): boolean {
+  return order.paymentMethod === "CASH_ON_DELIVERY";
+}
+
+export function getCustomerOrderPaymentMethodLabel(
+  order: CustomerOrderStatusLike
+): string {
+  return isCashOnDeliveryOrder(order) ? "Cash on Delivery" : "Stripe Card";
+}
+
+export function getCustomerOrderPaymentStatusLabel(
+  order: CustomerOrderStatusLike
+): string {
+  if (isCashOnDeliveryOrder(order) && order.paymentStatus === "UNPAID") {
+    return "Payment due on delivery";
+  }
+
+  return order.paymentStatus;
+}
+
 export function isOrderCancellable(order: CustomerOrderStatusLike): boolean {
-  return order.orderStatus === "PENDING" && order.paymentStatus === "UNPAID";
+  if (order.paymentStatus !== "UNPAID") {
+    return false;
+  }
+
+  if (order.orderStatus === "PENDING") {
+    return true;
+  }
+
+  // COD orders skip payment and are created CONFIRMED, so they stay
+  // cancellable until a store starts processing them.
+  return (
+    isCashOnDeliveryOrder(order) && order.orderStatus === "CONFIRMED"
+  );
 }
 
 export function isOrderPayable(order: CustomerOrderStatusLike): boolean {
-  return isOrderCancellable(order) && !hasCancelledStorePortion(order);
+  return (
+    !isCashOnDeliveryOrder(order) &&
+    order.orderStatus === "PENDING" &&
+    order.paymentStatus === "UNPAID" &&
+    !hasCancelledStorePortion(order)
+  );
 }
 
 export function canVerifyOrderPayment(order: CustomerOrderStatusLike): boolean {

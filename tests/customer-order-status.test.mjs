@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import {
   canVerifyOrderPayment,
   computeCustomerOverviewStats,
+  getCustomerOrderPaymentMethodLabel,
+  getCustomerOrderPaymentStatusLabel,
   getCustomerOrderStoreStatuses,
   hasCancelledStorePortion,
+  isCashOnDeliveryOrder,
   isOrderCancellable,
   isOrderPayable,
   isPartiallyCancelledOrder,
@@ -152,6 +155,76 @@ test("identifies partially cancelled mixed-store orders and excludes them from c
     completed: 1,
     cancelled: 1,
   });
+});
+
+test("allows cancelling confirmed unpaid COD orders without enabling payment", () => {
+  const order = {
+    orderStatus: "CONFIRMED",
+    paymentStatus: "UNPAID",
+    paymentMethod: "CASH_ON_DELIVERY",
+  };
+
+  assert.equal(isCashOnDeliveryOrder(order), true);
+  assert.equal(isOrderCancellable(order), true);
+  assert.equal(isOrderPayable(order), false);
+  assert.equal(canVerifyOrderPayment(order), false);
+  assert.equal(getCustomerOrderPaymentMethodLabel(order), "Cash on Delivery");
+  assert.equal(
+    getCustomerOrderPaymentStatusLabel(order),
+    "Payment due on delivery"
+  );
+});
+
+test("rejects COD cancellation once processing, delivered, cancelled, or paid", () => {
+  const cases = [
+    { orderStatus: "PROCESSING", paymentStatus: "UNPAID" },
+    { orderStatus: "DELIVERED", paymentStatus: "UNPAID" },
+    { orderStatus: "CANCELLED", paymentStatus: "UNPAID" },
+    { orderStatus: "CONFIRMED", paymentStatus: "PAID" },
+    { orderStatus: "PENDING", paymentStatus: "PAID" },
+  ];
+
+  for (const overrides of cases) {
+    const order = { ...overrides, paymentMethod: "CASH_ON_DELIVERY" };
+    assert.equal(isOrderCancellable(order), false);
+    assert.equal(isOrderPayable(order), false);
+    assert.equal(canVerifyOrderPayment(order), false);
+  }
+
+  assert.equal(
+    getCustomerOrderPaymentStatusLabel({
+      orderStatus: "CONFIRMED",
+      paymentStatus: "PAID",
+      paymentMethod: "CASH_ON_DELIVERY",
+    }),
+    "PAID"
+  );
+});
+
+test("treats STRIPE and legacy orders without paymentMethod as Stripe", () => {
+  const stripeOrder = {
+    orderStatus: "PENDING",
+    paymentStatus: "UNPAID",
+    paymentMethod: "STRIPE",
+  };
+  const legacyOrder = {
+    orderStatus: "PENDING",
+    paymentStatus: "UNPAID",
+  };
+
+  for (const order of [stripeOrder, legacyOrder]) {
+    assert.equal(isCashOnDeliveryOrder(order), false);
+    assert.equal(isOrderCancellable(order), true);
+    assert.equal(isOrderPayable(order), true);
+    assert.equal(getCustomerOrderPaymentMethodLabel(order), "Stripe Card");
+    assert.equal(getCustomerOrderPaymentStatusLabel(order), "UNPAID");
+  }
+
+  for (const order of [stripeOrder, legacyOrder]) {
+    const confirmed = { ...order, orderStatus: "CONFIRMED" };
+    assert.equal(isOrderCancellable(confirmed), false);
+    assert.equal(isOrderPayable(confirmed), false);
+  }
 });
 
 test("allows Verify Payment only for payable PENDING + UNPAID orders with a stripeSessionId", () => {

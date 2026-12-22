@@ -1,4 +1,5 @@
 import { apiGet, apiPatch } from "@/lib/api-client";
+import type { PaymentMethod } from "@/types/order";
 
 export type StoreOrderStatus =
   | "PENDING"
@@ -32,6 +33,7 @@ export interface StoreOrder {
   paidAt?: string | null;
   items: StoreOrderItem[];
   storeSubtotal: number;
+  paymentMethod?: PaymentMethod | null;
   paymentStatus: string | null;
   orderStatus: StoreOrderStatus | null;
   statusVersion: number;

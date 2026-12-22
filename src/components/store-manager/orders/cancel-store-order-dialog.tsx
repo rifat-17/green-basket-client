@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { isStoreOrderCashOnDelivery } from "@/lib/store-manager-orders";
 import {
   updateStoreOrderStatus,
   type UpdateStoreOrderStatusResponse,
@@ -18,6 +19,8 @@ import {
 
 export interface CancelStoreOrderDialogProps {
   orderId: string;
+  paymentMethod?: string | null;
+  paymentStatus?: string | null;
   statusVersion: number;
   onClose: () => void;
   onCancelled: (response: UpdateStoreOrderStatusResponse) => void;
@@ -29,6 +32,8 @@ function getDisplayOrderNumber(orderId: string): string {
 
 export function CancelStoreOrderDialog({
   orderId,
+  paymentMethod,
+  paymentStatus,
   statusVersion,
   onClose,
   onCancelled,
@@ -36,6 +41,9 @@ export function CancelStoreOrderDialog({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const cancellingRef = useRef(false);
+  const isUnpaidCashOnDelivery =
+    isStoreOrderCashOnDelivery({ paymentMethod }) &&
+    paymentStatus === "UNPAID";
 
   const handleClose = () => {
     if (isCancelling || cancellingRef.current) return;
@@ -126,9 +134,9 @@ export function CancelStoreOrderDialog({
                     ?
                   </p>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    This cancels only your store&apos;s fulfillment. Other
-                    stores in a shared order are unaffected, and payment is not
-                    refunded automatically. This action cannot be undone.
+                    {isUnpaidCashOnDelivery
+                      ? "This cancels only your store's fulfillment. Other stores in a shared order are unaffected. This action cannot be undone."
+                      : "This cancels only your store's fulfillment. Other stores in a shared order are unaffected, and payment is not refunded automatically. This action cannot be undone."}
                   </p>
                 </div>
               </div>

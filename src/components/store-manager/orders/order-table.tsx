@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   Eye,
   PackageOpen,
   RefreshCw,
@@ -15,6 +16,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { OrderDetailsDialog } from "@/components/store-manager/orders/order-details-dialog";
 import { OrderStatusActions } from "@/components/store-manager/orders/order-status-actions";
+import {
+  getStoreOrderPaymentMethodLabel,
+  getStoreOrderPaymentStatusLabel,
+} from "@/lib/store-manager-orders";
 import { cn } from "@/lib/utils";
 import {
   getStoreOrders,
@@ -91,9 +96,11 @@ function formatStatusLabel(status: string | null): string {
 function StatusBadge({
   status,
   styles,
+  label,
 }: {
   status: string | null;
   styles: Record<string, string>;
+  label?: string;
 }) {
   const style = (status && styles[status]) || "bg-muted text-charcoal";
 
@@ -104,7 +111,7 @@ function StatusBadge({
         style
       )}
     >
-      {formatStatusLabel(status)}
+      {label ?? formatStatusLabel(status)}
     </span>
   );
 }
@@ -364,10 +371,16 @@ function OrderTableRows({
                     </span>
                   </td>
                   <td className="px-5 py-3.5">
-                    <StatusBadge
-                      status={order.paymentStatus}
-                      styles={PAYMENT_STATUS_STYLES}
-                    />
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge
+                        status={order.paymentStatus}
+                        styles={PAYMENT_STATUS_STYLES}
+                        label={getStoreOrderPaymentStatusLabel(order)}
+                      />
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {getStoreOrderPaymentMethodLabel(order)}
+                      </span>
+                    </div>
                   </td>
                   <td className="px-5 py-3.5">
                     <StatusBadge
@@ -390,6 +403,7 @@ function OrderTableRows({
                       <OrderStatusActions
                         orderId={order._id}
                         orderStatus={order.orderStatus}
+                        paymentMethod={order.paymentMethod}
                         paymentStatus={order.paymentStatus}
                         statusVersion={order.statusVersion}
                         onUpdated={onOrderUpdated}
@@ -416,6 +430,7 @@ function OrderTableRows({
                 <StatusBadge
                   status={order.paymentStatus}
                   styles={PAYMENT_STATUS_STYLES}
+                  label={getStoreOrderPaymentStatusLabel(order)}
                 />
                 <StatusBadge
                   status={order.orderStatus}
@@ -444,6 +459,18 @@ function OrderTableRows({
                 </dt>
                 <dd className="text-right text-charcoal">
                   {formatOrderDate(order.createdAt)}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-4">
+                <dt className="flex items-center gap-1.5 text-muted-foreground">
+                  <CreditCard
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  Payment method
+                </dt>
+                <dd className="text-right font-medium text-charcoal">
+                  {getStoreOrderPaymentMethodLabel(order)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
@@ -479,6 +506,7 @@ function OrderTableRows({
                 <OrderStatusActions
                   orderId={order._id}
                   orderStatus={order.orderStatus}
+                  paymentMethod={order.paymentMethod}
                   paymentStatus={order.paymentStatus}
                   statusVersion={order.statusVersion}
                   onUpdated={onOrderUpdated}

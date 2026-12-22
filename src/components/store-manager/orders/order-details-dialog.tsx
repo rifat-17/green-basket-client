@@ -2,6 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import {
+  Banknote,
   CalendarDays,
   CreditCard,
   MapPin,
@@ -12,6 +13,11 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  getStoreOrderPaymentMethodLabel,
+  getStoreOrderPaymentStatusLabel,
+  isStoreOrderCashOnDelivery,
+} from "@/lib/store-manager-orders";
 import { cn } from "@/lib/utils";
 import type { StoreOrder } from "@/services/store-manager/orders/orders";
 import { formatPrice } from "@/types/product";
@@ -72,9 +78,11 @@ function formatStatusLabel(status: string | null): string {
 function StatusBadge({
   status,
   styles,
+  label,
 }: {
   status: string | null;
   styles: Record<string, string>;
+  label?: string;
 }) {
   const style = (status && styles[status]) || "bg-muted text-charcoal";
 
@@ -85,7 +93,7 @@ function StatusBadge({
         style
       )}
     >
-      {formatStatusLabel(status)}
+      {label ?? formatStatusLabel(status)}
     </span>
   );
 }
@@ -109,10 +117,18 @@ export function OrderDetailsDialog({
   const storeSubtotal = Number.isFinite(order.storeSubtotal)
     ? order.storeSubtotal
     : 0;
+  const isCashOnDelivery = isStoreOrderCashOnDelivery(order);
+  const paymentMethodLabel = getStoreOrderPaymentMethodLabel(order);
+  const paymentStatusLabel = getStoreOrderPaymentStatusLabel(order);
   const paymentDateText = formatDate(
     order.paidAt,
     order.paymentStatus === "PAID" ? "Date unavailable" : "Not paid yet"
   );
+  const codPaymentDetailText = order.paidAt
+    ? `Paid on ${formatDate(order.paidAt, "delivery")}`
+    : order.paymentStatus === "PAID"
+      ? "Paid on delivery"
+      : "Payment due on delivery";
 
   return (
     <Dialog.Root
@@ -144,6 +160,7 @@ export function OrderDetailsDialog({
                     <StatusBadge
                       status={order.paymentStatus}
                       styles={PAYMENT_STATUS_STYLES}
+                      label={paymentStatusLabel}
                     />
                     <StatusBadge
                       status={order.orderStatus}
@@ -179,11 +196,20 @@ export function OrderDetailsDialog({
 
                 <div className="rounded-2xl border border-border/80 bg-cream/60 p-3.5">
                   <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    <CreditCard className="size-3.5" aria-hidden="true" />
-                    Payment Date
+                    {isCashOnDelivery ? (
+                      <Banknote className="size-3.5" aria-hidden="true" />
+                    ) : (
+                      <CreditCard className="size-3.5" aria-hidden="true" />
+                    )}
+                    Payment
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-charcoal">
-                    {paymentDateText}
+                    {paymentMethodLabel}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {isCashOnDelivery
+                      ? codPaymentDetailText
+                      : paymentDateText}
                   </p>
                 </div>
 

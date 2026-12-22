@@ -53,6 +53,7 @@ const NEXT_ACTION_BY_STATUS: Partial<
 export interface OrderStatusActionsProps {
   orderId: string;
   orderStatus: StoreOrderStatus | null;
+  paymentMethod?: string | null;
   paymentStatus?: string | null;
   statusVersion: number;
   onUpdated?: (response: UpdateStoreOrderStatusResponse) => void;
@@ -75,6 +76,7 @@ const STALE_CONFLICT_MESSAGE =
 export function OrderStatusActions({
   orderId,
   orderStatus,
+  paymentMethod,
   paymentStatus,
   statusVersion,
   onUpdated,
@@ -104,7 +106,7 @@ export function OrderStatusActions({
   const action = activeStatus
     ? NEXT_ACTION_BY_STATUS[activeStatus] ?? null
     : null;
-  const canCancel = canStoreManagerCancelOrder(paymentStatus);
+  const canCancel = canStoreManagerCancelOrder(paymentStatus, paymentMethod);
 
   if (!action && !successMessage && !errorMessage) {
     return null;
@@ -263,6 +265,8 @@ export function OrderStatusActions({
       {canCancel && isCancelDialogOpen && (
         <CancelStoreOrderDialog
           orderId={orderId}
+          paymentMethod={paymentMethod}
+          paymentStatus={paymentStatus}
           statusVersion={activeVersion}
           onClose={() => setIsCancelDialogOpen(false)}
           onCancelled={handleCancelled}

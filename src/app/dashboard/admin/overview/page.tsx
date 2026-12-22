@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 export default function AdminOverviewPage() {
-  return null;
+  redirect("/dashboard/admin");
 }

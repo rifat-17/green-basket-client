@@ -3,11 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, LayoutDashboard, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AdminOverviewCharts } from "@/components/admin/overview/overview-charts";
 import { AdminOverviewStatsGrid } from "@/components/admin/overview/overview-stats";
 import {
   getAdminOverview,
   type AdminOverviewStats,
 } from "@/services/admin/overview/overview";
+import {
+  getAdminTransactions,
+  type AdminTransaction,
+} from "@/services/admin/transactions/transactions";
 
 type FetchStatus = "loading" | "success" | "error";
 
@@ -62,22 +67,34 @@ function OverviewLoadingSkeleton() {
     <div
       aria-label="Loading admin overview"
       aria-busy="true"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="space-y-6"
     >
-      {Array.from({ length: 8 }).map((_, index) => (
-        <div
-          key={index}
-          className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="h-4 w-28 animate-pulse rounded-md bg-muted" />
-              <div className="h-9 w-20 animate-pulse rounded-md bg-muted" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <div
+            key={index}
+            className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="h-4 w-28 animate-pulse rounded-md bg-muted" />
+                <div className="h-9 w-20 animate-pulse rounded-md bg-muted" />
+              </div>
+              <div className="size-11 animate-pulse rounded-2xl bg-muted" />
             </div>
-            <div className="size-11 animate-pulse rounded-2xl bg-muted" />
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-72 animate-pulse rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+          />
+        ))}
+        <div className="h-72 animate-pulse rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 lg:col-span-2" />
+      </div>
     </div>
   );
 }
@@ -122,6 +139,14 @@ export default function AdminDashboardPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
+  const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
+  const [transactionsTotalCount, setTransactionsTotalCount] = useState<
+    number | undefined
+  >(undefined);
+  const [revenueStatus, setRevenueStatus] = useState<FetchStatus>("loading");
+  const [revenueError, setRevenueError] = useState<string | null>(null);
+  const [revenueReloadToken, setRevenueReloadToken] = useState(0);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -158,9 +183,60 @@ export default function AdminDashboardPage() {
     return () => controller.abort();
   }, [reloadToken]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadRecentTransactions() {
+      setRevenueStatus("loading");
+      setRevenueError(null);
+
+      try {
+        const data = await getAdminTransactions({
+          status: "ALL",
+          page: 1,
+          limit: 50,
+          signal: controller.signal,
+        });
+
+        if (!controller.signal.aborted) {
+          setTransactions(
+            Array.isArray(data?.transactions) ? data.transactions : []
+          );
+          setTransactionsTotalCount(data?.pagination?.total);
+          setRevenueStatus("success");
+        }
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          return;
+        }
+
+        setRevenueError(
+          error instanceof Error && error.message
+            ? error.message
+            : "Unable to load recent transactions."
+        );
+        setRevenueStatus("error");
+      }
+    }
+
+    void loadRecentTransactions();
+
+    return () => controller.abort();
+  }, [revenueReloadToken]);
+
   const handleRetry = useCallback(() => {
     setReloadToken((token) => token + 1);
+    setRevenueReloadToken((token) => token + 1);
   }, []);
+
+  const handleRetryRevenue = useCallback(() => {
+    setRevenueReloadToken((token) => token + 1);
+  }, []);
+
+  const resolvedStats = stats ?? EMPTY_ADMIN_STATS;
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -188,7 +264,17 @@ export default function AdminDashboardPage() {
           onRetry={handleRetry}
         />
       ) : (
-        <AdminOverviewStatsGrid stats={stats ?? EMPTY_ADMIN_STATS} />
+        <>
+          <AdminOverviewStatsGrid stats={resolvedStats} />
+          <AdminOverviewCharts
+            stats={resolvedStats}
+            transactions={transactions}
+            transactionsTotalCount={transactionsTotalCount}
+            revenueStatus={revenueStatus}
+            revenueError={revenueError}
+            onRetryRevenue={handleRetryRevenue}
+          />
+        </>
       )}
     </div>
   );

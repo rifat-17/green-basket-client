@@ -79,8 +79,10 @@ function validateDeliveryForm(
 
 function inputClasses(hasError?: boolean) {
   return cn(
-    "h-11 w-full rounded-xl border bg-background px-3.5 text-sm text-charcoal placeholder:text-muted-foreground focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 disabled:cursor-not-allowed disabled:opacity-60",
-    hasError ? "border-destructive" : "border-input"
+    "h-11 w-full rounded-xl border bg-cream/40 px-3.5 text-sm text-charcoal placeholder:text-muted-foreground/80 transition-colors focus:bg-card focus:outline-none focus:ring-3 disabled:cursor-not-allowed disabled:opacity-60",
+    hasError
+      ? "border-destructive bg-destructive/[0.02] focus:border-destructive focus:ring-destructive/15"
+      : "border-forest/15 focus:border-forest focus:ring-forest/15"
   );
 }
 
@@ -88,8 +90,12 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="mt-1.5 text-xs font-medium text-destructive">
-      {message}
+    <p
+      id={id}
+      className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-destructive"
+    >
+      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
     </p>
   );
 }
@@ -99,18 +105,22 @@ function CheckoutLoadingSkeleton() {
     <div
       aria-label="Loading checkout"
       aria-busy="true"
-      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
+      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start"
     >
-      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+      <div className="rounded-[2rem] border border-forest/10 bg-card p-6 shadow-[0_2px_4px_rgba(23,76,53,0.04),0_24px_60px_-36px_rgba(23,76,53,0.28)] sm:p-8">
         <div className="h-6 w-48 animate-pulse rounded-md bg-muted" />
-        <div className="mt-6 space-y-5">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
           <div className="h-11 w-full animate-pulse rounded-xl bg-muted" />
-          <div className="h-28 w-full animate-pulse rounded-xl bg-muted" />
+        </div>
+        <div className="mt-5 h-28 w-full animate-pulse rounded-xl bg-muted" />
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="h-24 w-full animate-pulse rounded-[1.5rem] bg-muted" />
+          <div className="h-24 w-full animate-pulse rounded-[1.5rem] bg-muted" />
         </div>
       </div>
 
-      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm">
+      <div className="rounded-[2rem] border border-forest/10 bg-card p-6 shadow-[0_2px_4px_rgba(23,76,53,0.04),0_24px_60px_-36px_rgba(23,76,53,0.28)]">
         <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
         <div className="mt-6 space-y-4">
           <div className="h-14 w-full animate-pulse rounded-xl bg-muted" />
@@ -124,36 +134,42 @@ function CheckoutLoadingSkeleton() {
 
 function CheckoutEmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-16 text-center">
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest">
-        <ShoppingBag className="size-8" aria-hidden="true" />
-      </div>
-      <h2 className="mt-4 text-xl font-bold text-charcoal">
-        Your cart is empty
-      </h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Add fresh groceries to your basket before proceeding to checkout.
-      </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/shop"
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "h-11 gap-2 rounded-full bg-forest px-6 font-semibold text-cream shadow-sm hover:bg-forest/90"
-          )}
-        >
-          <ShoppingBag className="size-4" aria-hidden="true" />
-          Browse Shop
-        </Link>
-        <Link
-          href="/dashboard/customer/cart"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "lg" }),
-            "h-11 rounded-full px-6 font-semibold text-forest"
-          )}
-        >
-          View Cart
-        </Link>
+    <div className="relative isolate overflow-hidden rounded-[2rem] border border-dashed border-forest/15 bg-gradient-to-br from-card via-card to-lime/10 px-6 py-16 text-center shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-32px_rgba(23,76,53,0.25)] sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 right-0 -z-10 size-48 rounded-full bg-lime/20 blur-3xl"
+      />
+      <div className="relative flex flex-col items-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest ring-1 ring-forest/5 shadow-xs">
+          <ShoppingBag className="size-8" aria-hidden="true" />
+        </div>
+        <h2 className="mt-5 text-2xl font-bold tracking-tight text-charcoal">
+          Your cart is empty
+        </h2>
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Add fresh groceries to your basket before proceeding to checkout.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/shop"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-11 gap-2 rounded-full bg-forest px-7 font-semibold text-cream shadow-sm shadow-forest/20 hover:bg-forest/95"
+            )}
+          >
+            <ShoppingBag className="size-4" aria-hidden="true" />
+            Browse Shop
+          </Link>
+          <Link
+            href="/dashboard/customer/cart"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-11 rounded-full border-forest/15 px-6 font-semibold text-forest hover:border-forest/30 hover:bg-lime/20"
+            )}
+          >
+            View Cart
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -387,20 +403,20 @@ export function CheckoutView() {
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
         <form
           id={CHECKOUT_FORM_ID}
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-8"
+          className="rounded-[2rem] border border-forest/10 bg-card p-5 shadow-[0_2px_4px_rgba(23,76,53,0.04),0_24px_60px_-36px_rgba(23,76,53,0.32)] sm:p-8"
         >
-          <div className="flex items-center gap-3 border-b border-border/70 pb-5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-lime/25 text-forest">
+          <div className="flex items-center gap-3 border-b border-forest/10 pb-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime/30 text-forest ring-1 ring-forest/10">
               <Truck className="size-5" aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-lg font-bold tracking-tight text-charcoal sm:text-xl">
-                Delivery Information
+                1. Delivery Information
               </h2>
               <p className="text-xs text-muted-foreground sm:text-sm">
                 Enter where and who we should deliver your groceries to.
@@ -441,84 +457,88 @@ export function CheckoutView() {
           )}
 
           <div className="mt-6 space-y-5">
-            <div>
-              <label
-                htmlFor="checkout-customer-name"
-                className="mb-1.5 block text-sm font-semibold text-charcoal"
-              >
-                Customer Name <span className="text-destructive">*</span>
-              </label>
-              <div className="relative">
-                <User
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <input
-                  id="checkout-customer-name"
-                  name="customerName"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  disabled={isSubmitting}
-                  value={values.customerName}
-                  onChange={(e) => updateField("customerName", e.target.value)}
-                  placeholder="Enter your full name"
-                  aria-invalid={Boolean(fieldErrors.customerName)}
-                  aria-describedby={
-                    fieldErrors.customerName
-                      ? "checkout-customer-name-error"
-                      : undefined
-                  }
-                  className={cn(
-                    inputClasses(Boolean(fieldErrors.customerName)),
-                    "pl-10"
-                  )}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="checkout-customer-name"
+                  className="mb-1.5 block text-sm font-semibold text-charcoal"
+                >
+                  Customer Name <span className="text-destructive">*</span>
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="checkout-customer-name"
+                    name="customerName"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    disabled={isSubmitting}
+                    value={values.customerName}
+                    onChange={(e) => updateField("customerName", e.target.value)}
+                    placeholder="Enter your full name"
+                    aria-invalid={Boolean(fieldErrors.customerName)}
+                    aria-describedby={
+                      fieldErrors.customerName
+                        ? "checkout-customer-name-error"
+                        : undefined
+                    }
+                    className={cn(
+                      inputClasses(Boolean(fieldErrors.customerName)),
+                      "pl-10"
+                    )}
+                  />
+                </div>
+                <FieldError
+                  id="checkout-customer-name-error"
+                  message={fieldErrors.customerName}
                 />
               </div>
-              <FieldError
-                id="checkout-customer-name-error"
-                message={fieldErrors.customerName}
-              />
-            </div>
 
-            <div>
-              <label
-                htmlFor="checkout-contact-number"
-                className="mb-1.5 block text-sm font-semibold text-charcoal"
-              >
-                Contact Number <span className="text-destructive">*</span>
-              </label>
-              <div className="relative">
-                <Phone
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <input
-                  id="checkout-contact-number"
-                  name="contactNumber"
-                  type="tel"
-                  autoComplete="tel"
-                  required
-                  disabled={isSubmitting}
-                  value={values.contactNumber}
-                  onChange={(e) => updateField("contactNumber", e.target.value)}
-                  placeholder="e.g. +1 (555) 123-4567"
-                  aria-invalid={Boolean(fieldErrors.contactNumber)}
-                  aria-describedby={
-                    fieldErrors.contactNumber
-                      ? "checkout-contact-number-error"
-                      : undefined
-                  }
-                  className={cn(
-                    inputClasses(Boolean(fieldErrors.contactNumber)),
-                    "pl-10"
-                  )}
+              <div>
+                <label
+                  htmlFor="checkout-contact-number"
+                  className="mb-1.5 block text-sm font-semibold text-charcoal"
+                >
+                  Contact Number <span className="text-destructive">*</span>
+                </label>
+                <div className="relative">
+                  <Phone
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="checkout-contact-number"
+                    name="contactNumber"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    disabled={isSubmitting}
+                    value={values.contactNumber}
+                    onChange={(e) =>
+                      updateField("contactNumber", e.target.value)
+                    }
+                    placeholder="e.g. +1 (555) 123-4567"
+                    aria-invalid={Boolean(fieldErrors.contactNumber)}
+                    aria-describedby={
+                      fieldErrors.contactNumber
+                        ? "checkout-contact-number-error"
+                        : undefined
+                    }
+                    className={cn(
+                      inputClasses(Boolean(fieldErrors.contactNumber)),
+                      "pl-10"
+                    )}
+                  />
+                </div>
+                <FieldError
+                  id="checkout-contact-number-error"
+                  message={fieldErrors.contactNumber}
                 />
               </div>
-              <FieldError
-                id="checkout-contact-number-error"
-                message={fieldErrors.contactNumber}
-              />
             </div>
 
             <div>
@@ -566,23 +586,23 @@ export function CheckoutView() {
 
           <fieldset
             disabled={isPaymentMethodLocked}
-            className="mt-8 border-t border-border/70 pt-6"
+            className="mt-8 border-t border-forest/10 pt-6"
           >
             <legend className="text-base font-bold tracking-tight text-charcoal sm:text-lg">
-              Payment Method
+              2. Payment Method
             </legend>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Choose how you would like to pay for your order.
             </p>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
               <label
                 htmlFor="checkout-payment-stripe"
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors",
+                  "flex cursor-pointer items-start gap-3.5 rounded-[1.5rem] border p-4 transition-all duration-200",
                   paymentMethod === "STRIPE"
-                    ? "border-forest bg-lime/15 ring-2 ring-forest/15"
-                    : "border-border hover:border-forest/40 hover:bg-forest/5",
+                    ? "border-forest bg-gradient-to-br from-lime/25 via-lime/10 to-card ring-2 ring-forest/15 shadow-[0_8px_24px_-16px_rgba(23,76,53,0.35)]"
+                    : "border-forest/15 bg-cream/40 hover:border-forest/35 hover:bg-lime/10",
                   isPaymentMethodLocked && "cursor-not-allowed opacity-70"
                 )}
               >
@@ -594,17 +614,30 @@ export function CheckoutView() {
                   checked={paymentMethod === "STRIPE"}
                   onChange={() => handlePaymentMethodChange("STRIPE")}
                   disabled={isPaymentMethodLocked}
-                  className="mt-0.5 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                  className="mt-1 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
                 />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-charcoal">
-                    <CreditCard
-                      className="size-4 shrink-0 text-forest"
-                      aria-hidden="true"
-                    />
-                    Stripe Card
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-sm font-bold text-charcoal">
+                      <span
+                        className={cn(
+                          "flex size-7 items-center justify-center rounded-lg",
+                          paymentMethod === "STRIPE"
+                            ? "bg-lime/45 text-forest"
+                            : "bg-forest/8 text-forest"
+                        )}
+                      >
+                        <CreditCard className="size-4" aria-hidden="true" />
+                      </span>
+                      Stripe Card
+                    </span>
+                    {paymentMethod === "STRIPE" && (
+                      <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold tracking-wide text-cream uppercase">
+                        Selected
+                      </span>
+                    )}
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
                     Pay securely online with Stripe Checkout.
                   </span>
                 </span>
@@ -613,10 +646,10 @@ export function CheckoutView() {
               <label
                 htmlFor="checkout-payment-cod"
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors",
+                  "flex cursor-pointer items-start gap-3.5 rounded-[1.5rem] border p-4 transition-all duration-200",
                   paymentMethod === "CASH_ON_DELIVERY"
-                    ? "border-forest bg-lime/15 ring-2 ring-forest/15"
-                    : "border-border hover:border-forest/40 hover:bg-forest/5",
+                    ? "border-forest bg-gradient-to-br from-lime/25 via-lime/10 to-card ring-2 ring-forest/15 shadow-[0_8px_24px_-16px_rgba(23,76,53,0.35)]"
+                    : "border-forest/15 bg-cream/40 hover:border-forest/35 hover:bg-lime/10",
                   isPaymentMethodLocked && "cursor-not-allowed opacity-70"
                 )}
               >
@@ -628,17 +661,30 @@ export function CheckoutView() {
                   checked={paymentMethod === "CASH_ON_DELIVERY"}
                   onChange={() => handlePaymentMethodChange("CASH_ON_DELIVERY")}
                   disabled={isPaymentMethodLocked}
-                  className="mt-0.5 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                  className="mt-1 size-4 shrink-0 rounded-full accent-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
                 />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-charcoal">
-                    <Banknote
-                      className="size-4 shrink-0 text-forest"
-                      aria-hidden="true"
-                    />
-                    Cash on Delivery
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-sm font-bold text-charcoal">
+                      <span
+                        className={cn(
+                          "flex size-7 items-center justify-center rounded-lg",
+                          paymentMethod === "CASH_ON_DELIVERY"
+                            ? "bg-lime/45 text-forest"
+                            : "bg-forest/8 text-forest"
+                        )}
+                      >
+                        <Banknote className="size-4" aria-hidden="true" />
+                      </span>
+                      Cash on Delivery
+                    </span>
+                    {paymentMethod === "CASH_ON_DELIVERY" && (
+                      <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold tracking-wide text-cream uppercase">
+                        Selected
+                      </span>
+                    )}
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
                     Pay in cash when your groceries are delivered.
                   </span>
                 </span>

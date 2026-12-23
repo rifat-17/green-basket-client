@@ -20,12 +20,14 @@ export function CategoryFilter({
 
   return (
     <div
-      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 border-t border-forest/10 pt-5 lg:flex-row lg:items-center lg:justify-between"
       role="region"
       aria-label="Filter products by category"
     >
-      <div className="flex items-center gap-2 text-sm font-semibold text-charcoal">
-        <SlidersHorizontal className="size-4 text-forest" aria-hidden="true" />
+      <div className="flex items-center gap-2.5 text-sm font-semibold text-charcoal">
+        <span className="flex size-7 items-center justify-center rounded-full bg-lime/25 text-forest ring-1 ring-forest/5">
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+        </span>
         <span>Categories</span>
       </div>
 
@@ -46,10 +48,10 @@ export function CategoryFilter({
                 aria-pressed={isActive}
                 onClick={() => onSelectCategory(category)}
                 className={cn(
-                  "h-9 rounded-full px-4 text-sm font-medium transition-colors",
+                  "h-9 rounded-full border px-4 text-sm font-semibold shadow-xs transition-all duration-200",
                   isActive
-                    ? "bg-forest text-cream hover:bg-forest/90"
-                    : "border-border bg-card text-charcoal hover:border-forest/30 hover:bg-forest/5 hover:text-forest"
+                    ? "border-forest bg-forest text-cream shadow-forest/20 hover:bg-forest/95"
+                    : "border-forest/10 bg-card text-charcoal shadow-forest/5 hover:border-forest/25 hover:bg-lime/15 hover:text-forest"
                 )}
               >
                 {category}

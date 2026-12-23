@@ -43,27 +43,33 @@ export function ProductEmptyState({
   const isFiltered = selectedCategory !== "All";
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-border bg-card/70 px-6 py-16 text-center">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-lime/25 text-forest">
-        <PackageOpen className="size-7" aria-hidden="true" />
+    <div className="relative isolate overflow-hidden rounded-[1.5rem] border border-dashed border-forest/15 bg-gradient-to-br from-card via-card to-lime/10 px-6 py-16 text-center shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-32px_rgba(23,76,53,0.25)] sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 right-0 -z-10 size-48 rounded-full bg-lime/20 blur-3xl"
+      />
+      <div className="relative flex flex-col items-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest ring-1 ring-forest/5 shadow-xs">
+          <PackageOpen className="size-8" aria-hidden="true" />
+        </div>
+        <h2 className="mt-5 text-2xl font-bold tracking-tight text-charcoal">
+          No products found
+        </h2>
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {isFiltered
+            ? `There are currently no grocery items available in the "${selectedCategory}" category.`
+            : "There are currently no grocery items available in the catalog. Please check back soon."}
+        </p>
+        {isFiltered && onResetCategory && (
+          <Button
+            type="button"
+            onClick={onResetCategory}
+            className="mt-7 h-11 rounded-full bg-forest px-7 font-semibold text-cream shadow-sm shadow-forest/20 hover:bg-forest/95"
+          >
+            Show All Products
+          </Button>
+        )}
       </div>
-      <h2 className="mt-4 text-xl font-bold text-charcoal">
-        No products found
-      </h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        {isFiltered
-          ? `There are currently no grocery items available in the "${selectedCategory}" category.`
-          : "There are currently no grocery items available in the catalog. Please check back soon."}
-      </p>
-      {isFiltered && onResetCategory && (
-        <Button
-          type="button"
-          onClick={onResetCategory}
-          className="mt-6 h-10 rounded-full bg-forest px-6 font-semibold text-cream hover:bg-forest/90"
-        >
-          Show All Products
-        </Button>
-      )}
     </div>
   );
 }
@@ -80,25 +86,31 @@ export function ProductErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-[1.5rem] border border-destructive/25 bg-card px-6 py-16 text-center"
+      className="relative isolate overflow-hidden rounded-[1.5rem] border border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5 px-6 py-16 text-center shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-32px_rgba(23,76,53,0.25)] sm:py-20"
     >
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-        <AlertCircle className="size-7" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 right-0 -z-10 size-48 rounded-full bg-destructive/10 blur-3xl"
+      />
+      <div className="relative flex flex-col items-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/10">
+          <AlertCircle className="size-8" aria-hidden="true" />
+        </div>
+        <h2 className="mt-5 text-2xl font-bold tracking-tight text-charcoal">
+          Something went wrong
+        </h2>
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {message}
+        </p>
+        <Button
+          type="button"
+          onClick={onRetry}
+          className="mt-7 h-11 gap-2 rounded-full bg-forest px-7 font-semibold text-cream shadow-sm shadow-forest/20 hover:bg-forest/95"
+        >
+          <RefreshCw className="size-4" aria-hidden="true" />
+          Try Again
+        </Button>
       </div>
-      <h2 className="mt-4 text-xl font-bold text-charcoal">
-        Something went wrong
-      </h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        {message}
-      </p>
-      <Button
-        type="button"
-        onClick={onRetry}
-        className="mt-6 h-10 gap-2 rounded-full bg-forest px-6 font-semibold text-cream hover:bg-forest/90"
-      >
-        <RefreshCw className="size-4" aria-hidden="true" />
-        Try Again
-      </Button>
     </div>
   );
 }

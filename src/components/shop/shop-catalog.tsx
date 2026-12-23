@@ -157,15 +157,21 @@ function CatalogPagination({
   const end = Math.min(pagination.page * pagination.limit, pagination.total);
   const hasMultiplePages = pagination.totalPages > 1;
   const pageLabel = (
-    <span className="px-1 text-sm font-medium text-charcoal whitespace-nowrap">
-      Page <span className="font-bold">{pagination.page}</span> of{" "}
-      <span className="font-bold">{pagination.totalPages}</span>
+    <span className="rounded-full bg-secondary/60 px-3.5 py-1.5 text-sm font-medium text-charcoal whitespace-nowrap">
+      Page{" "}
+      <span className="font-bold text-forest tabular-nums">
+        {pagination.page}
+      </span>{" "}
+      of{" "}
+      <span className="font-bold text-forest tabular-nums">
+        {pagination.totalPages}
+      </span>
     </span>
   );
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3.5 shadow-xs sm:flex-row">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col items-center justify-between gap-4 rounded-[1.5rem] border border-forest/10 bg-card px-4 py-3.5 shadow-[0_1px_2px_rgba(23,76,53,0.04),0_12px_30px_-24px_rgba(23,76,53,0.28)] sm:flex-row sm:px-5">
+      <p className="text-center text-sm text-muted-foreground sm:text-left">
         Showing{" "}
         <span className="font-semibold text-charcoal tabular-nums">
           {start}-{end}
@@ -178,7 +184,10 @@ function CatalogPagination({
       </p>
 
       {hasMultiplePages ? (
-        <nav aria-label="Shop pagination" className="flex items-center gap-2">
+        <nav
+          aria-label="Shop pagination"
+          className="flex items-center justify-center gap-2"
+        >
           <Button
             type="button"
             variant="outline"
@@ -186,7 +195,7 @@ function CatalogPagination({
             onClick={() => onPageChange(Math.max(1, pagination.page - 1))}
             disabled={!pagination.hasPreviousPage || pagination.page <= 1}
             aria-label="Previous page"
-            className="h-9 gap-1 rounded-full border-forest/20 px-3 text-forest hover:border-forest/40 hover:bg-forest/5"
+            className="h-9 gap-1 rounded-full border-forest/15 bg-cream/40 px-3.5 text-forest hover:border-forest hover:bg-forest hover:text-cream"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Previous</span>
@@ -201,7 +210,7 @@ function CatalogPagination({
               !pagination.hasNextPage || pagination.page >= pagination.totalPages
             }
             aria-label="Next page"
-            className="h-9 gap-1 rounded-full border-forest/20 px-3 text-forest hover:border-forest/40 hover:bg-forest/5"
+            className="h-9 gap-1 rounded-full border-forest/15 bg-cream/40 px-3.5 text-forest hover:border-forest hover:bg-forest hover:text-cream"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -216,11 +225,50 @@ function CatalogPagination({
 
 function ShopCatalogFallback() {
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border border-border/80 bg-card/80 p-4 shadow-xs sm:p-5">
-        <div className="h-9" aria-hidden="true" />
+    <div className="space-y-6">
+      <div className="rounded-[1.5rem] border border-forest/10 bg-card/90 p-5 shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-30px_rgba(23,76,53,0.25)] backdrop-blur-sm sm:p-6">
+        <div className="space-y-5" aria-hidden="true">
+          <div className="space-y-2">
+            <div className="h-4 w-28 animate-pulse rounded-full bg-muted" />
+            <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
+          </div>
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <div className="space-y-2">
+              <div className="h-3 w-14 animate-pulse rounded-full bg-muted" />
+              <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-20 animate-pulse rounded-full bg-muted" />
+              <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
+            </div>
+            <div className="sm:col-span-2 lg:col-span-1">
+              <div className="mb-2 h-3 w-20 animate-pulse rounded-full bg-muted lg:sr-only" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <div className="h-3 w-20 animate-pulse rounded-full bg-muted" />
+                  <div className="h-11 animate-pulse rounded-full bg-muted" />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="h-3 w-20 animate-pulse rounded-full bg-muted" />
+                  <div className="h-11 animate-pulse rounded-full bg-muted" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col gap-4 border-t border-forest/10 pt-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="h-7 w-28 animate-pulse rounded-full bg-muted" />
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 7 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-9 w-20 animate-pulse rounded-full bg-muted"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
-      <ProductGridSkeleton />
+      <ProductGridSkeleton count={CATALOG_PAGE_LIMIT} />
     </div>
   );
 }
@@ -749,23 +797,19 @@ function ShopCatalogContent() {
   }, [searchParamsString, reloadToken]);
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border border-border/80 bg-card/80 p-4 shadow-xs sm:p-5">
-        <div className="space-y-4">
-          <div
-            role="search"
-            aria-label="Search products"
-            className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-          >
+    <div className="space-y-6">
+      <div className="rounded-[1.5rem] border border-forest/10 bg-card/90 p-5 shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-30px_rgba(23,76,53,0.25)] backdrop-blur-sm sm:p-6">
+        <div className="space-y-5">
+          <div role="search" aria-label="Search products" className="space-y-2">
             <label
               htmlFor="shop-search"
-              className="text-sm font-semibold text-charcoal"
+              className="block text-sm font-semibold text-charcoal"
             >
               Search products
             </label>
-            <div className="relative w-full sm:max-w-sm">
+            <div className="relative w-full">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-forest"
+                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-forest/80"
                 aria-hidden="true"
               />
               <input
@@ -776,168 +820,172 @@ function ShopCatalogContent() {
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Search products, stores, or categories..."
-                className="h-10 w-full rounded-full border border-border bg-card pr-4 pl-10 text-sm text-charcoal placeholder:text-muted-foreground transition-colors focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
+                className="h-11 w-full rounded-full border border-forest/15 bg-cream/45 pr-4 pl-11 text-sm text-charcoal shadow-[inset_0_1px_2px_rgba(23,76,53,0.04)] transition-all duration-200 placeholder:text-muted-foreground hover:border-forest/25 focus:border-forest focus:bg-card focus:outline-none focus:ring-3 focus:ring-forest/15"
               />
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label
-              htmlFor="shop-store"
-              className="text-sm font-semibold text-charcoal"
-            >
-              Store
-            </label>
-            <div className="w-full space-y-1.5 sm:max-w-sm">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <div className="space-y-2">
+              <label
+                htmlFor="shop-store"
+                className="block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+              >
+                Store
+              </label>
+              <div className="space-y-1.5">
+                <div className="relative w-full">
+                  <select
+                    id="shop-store"
+                    name="storeId"
+                    value={urlStoreId}
+                    onChange={(event) => handleStoreChange(event.target.value)}
+                    disabled={isLoadingStores}
+                    aria-busy={isLoadingStores}
+                    aria-describedby={
+                      storeLoadError ? "shop-store-error" : undefined
+                    }
+                    className="h-11 w-full appearance-none rounded-full border border-forest/15 bg-card pr-10 pl-4 text-sm text-charcoal shadow-xs transition-colors hover:border-forest/25 focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground"
+                  >
+                    <option value="">All stores</option>
+                    {storeOptions.map((store) => (
+                      <option key={store.id} value={store.id}>
+                        {store.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-forest"
+                    aria-hidden="true"
+                  />
+                </div>
+                {isLoadingStores ? (
+                  <p
+                    role="status"
+                    className="text-xs font-medium text-muted-foreground"
+                  >
+                    Loading stores...
+                  </p>
+                ) : storeLoadError ? (
+                  <p
+                    id="shop-store-error"
+                    role="alert"
+                    className="text-xs font-medium text-destructive"
+                  >
+                    {storeLoadError}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="shop-availability"
+                className="block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+              >
+                Availability
+              </label>
               <div className="relative w-full">
                 <select
-                  id="shop-store"
-                  name="storeId"
-                  value={urlStoreId}
-                  onChange={(event) => handleStoreChange(event.target.value)}
-                  disabled={isLoadingStores}
-                  aria-busy={isLoadingStores}
-                  aria-describedby={storeLoadError ? "shop-store-error" : undefined}
-                  className="h-10 w-full appearance-none rounded-full border border-border bg-card pr-10 pl-4 text-sm text-charcoal transition-colors focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground"
+                  id="shop-availability"
+                  name="availability"
+                  value={urlAvailability}
+                  onChange={(event) =>
+                    handleAvailabilityChange(event.target.value)
+                  }
+                  className="h-11 w-full appearance-none rounded-full border border-forest/15 bg-card pr-10 pl-4 text-sm text-charcoal shadow-xs transition-colors hover:border-forest/25 focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
                 >
-                  <option value="">All stores</option>
-                  {storeOptions.map((store) => (
-                    <option key={store.id} value={store.id}>
-                      {store.name}
-                    </option>
-                  ))}
+                  <option value="">All</option>
+                  <option value="true">In Stock</option>
+                  <option value="false">Out of Stock</option>
                 </select>
                 <ChevronDown
                   className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-forest"
                   aria-hidden="true"
                 />
               </div>
-              {isLoadingStores ? (
-                <p
-                  role="status"
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  Loading stores...
-                </p>
-              ) : storeLoadError ? (
-                <p
-                  id="shop-store-error"
-                  role="alert"
-                  className="text-xs font-medium text-destructive"
-                >
-                  {storeLoadError}
-                </p>
-              ) : null}
             </div>
-          </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label
-              htmlFor="shop-availability"
-              className="text-sm font-semibold text-charcoal"
+            <div
+              role="group"
+              aria-labelledby="shop-price-range-label"
+              className="sm:col-span-2 lg:col-span-1"
             >
-              Availability
-            </label>
-            <div className="relative w-full sm:max-w-sm">
-              <select
-                id="shop-availability"
-                name="availability"
-                value={urlAvailability}
-                onChange={(event) =>
-                  handleAvailabilityChange(event.target.value)
-                }
-                className="h-10 w-full appearance-none rounded-full border border-border bg-card pr-10 pl-4 text-sm text-charcoal transition-colors focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
+              <span
+                id="shop-price-range-label"
+                className="mb-2 block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase lg:sr-only"
               >
-                <option value="">All</option>
-                <option value="true">In Stock</option>
-                <option value="false">Out of Stock</option>
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-forest"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div
-            role="group"
-            aria-labelledby="shop-price-range-label"
-            className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-          >
-            <span
-              id="shop-price-range-label"
-              className="text-sm font-semibold text-charcoal sm:pt-2"
-            >
-              Price range
-            </span>
-            <div className="w-full space-y-2 sm:max-w-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="shop-min-price"
-                    className="text-xs font-medium text-muted-foreground"
-                  >
-                    Minimum price
-                  </label>
-                  <input
-                    id="shop-min-price"
-                    name="minPrice"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={minPriceInput}
-                    onChange={(event) =>
-                      handlePriceInputChange(
-                        event.target.value,
-                        setMinPriceInput
-                      )
-                    }
-                    placeholder="0"
-                    aria-invalid={Boolean(priceValidationMessage)}
-                    aria-describedby={
-                      priceValidationMessage ? "shop-price-error" : undefined
-                    }
-                    className="h-10 w-full rounded-full border border-border bg-card px-4 text-sm text-charcoal placeholder:text-muted-foreground transition-colors focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
-                  />
+                Price range
+              </span>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="shop-min-price"
+                      className="block text-[11px] font-medium text-muted-foreground"
+                    >
+                      Minimum price
+                    </label>
+                    <input
+                      id="shop-min-price"
+                      name="minPrice"
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={minPriceInput}
+                      onChange={(event) =>
+                        handlePriceInputChange(
+                          event.target.value,
+                          setMinPriceInput
+                        )
+                      }
+                      placeholder="0"
+                      aria-invalid={Boolean(priceValidationMessage)}
+                      aria-describedby={
+                        priceValidationMessage ? "shop-price-error" : undefined
+                      }
+                      className="h-11 w-full rounded-full border border-forest/15 bg-card px-4 text-sm text-charcoal shadow-xs transition-colors hover:border-forest/25 focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 placeholder:text-muted-foreground"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="shop-max-price"
+                      className="block text-[11px] font-medium text-muted-foreground"
+                    >
+                      Maximum price
+                    </label>
+                    <input
+                      id="shop-max-price"
+                      name="maxPrice"
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={maxPriceInput}
+                      onChange={(event) =>
+                        handlePriceInputChange(
+                          event.target.value,
+                          setMaxPriceInput
+                        )
+                      }
+                      placeholder="Any"
+                      aria-invalid={Boolean(priceValidationMessage)}
+                      aria-describedby={
+                        priceValidationMessage ? "shop-price-error" : undefined
+                      }
+                      className="h-11 w-full rounded-full border border-forest/15 bg-card px-4 text-sm text-charcoal shadow-xs transition-colors hover:border-forest/25 focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15 placeholder:text-muted-foreground"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="shop-max-price"
-                    className="text-xs font-medium text-muted-foreground"
+                {priceValidationMessage ? (
+                  <p
+                    id="shop-price-error"
+                    role="alert"
+                    className="text-xs font-medium text-destructive"
                   >
-                    Maximum price
-                  </label>
-                  <input
-                    id="shop-max-price"
-                    name="maxPrice"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={maxPriceInput}
-                    onChange={(event) =>
-                      handlePriceInputChange(
-                        event.target.value,
-                        setMaxPriceInput
-                      )
-                    }
-                    placeholder="Any"
-                    aria-invalid={Boolean(priceValidationMessage)}
-                    aria-describedby={
-                      priceValidationMessage ? "shop-price-error" : undefined
-                    }
-                    className="h-10 w-full rounded-full border border-border bg-card px-4 text-sm text-charcoal placeholder:text-muted-foreground transition-colors focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
-                  />
-                </div>
+                    {priceValidationMessage}
+                  </p>
+                ) : null}
               </div>
-              {priceValidationMessage ? (
-                <p
-                  id="shop-price-error"
-                  role="alert"
-                  className="text-xs font-medium text-destructive"
-                >
-                  {priceValidationMessage}
-                </p>
-              ) : null}
             </div>
           </div>
 
@@ -950,7 +998,7 @@ function ShopCatalogContent() {
       </div>
 
       {isLoading ? (
-        <ProductGridSkeleton />
+        <ProductGridSkeleton count={CATALOG_PAGE_LIMIT} />
       ) : error ? (
         <ProductErrorState message={error} onRetry={handleRetry} />
       ) : products.length === 0 ? (
@@ -960,7 +1008,7 @@ function ShopCatalogContent() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product, index) => (
               <ProductCard key={product.id} product={product} index={index} />
             ))}

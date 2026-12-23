@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,6 +10,7 @@ import {
   Minus,
   PackageOpen,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Store,
   Trash2,
@@ -101,22 +102,26 @@ function CartLoadingSkeleton() {
     <div
       aria-label="Loading cart"
       aria-busy="true"
-      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"
+      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_376px] lg:items-start"
     >
       <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="h-5 w-36 animate-pulse rounded-full bg-muted" />
+          <div className="h-9 w-24 animate-pulse rounded-full bg-muted" />
+        </div>
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+            className="rounded-[1.5rem] border border-forest/10 bg-card p-4 shadow-[0_1px_2px_rgba(23,76,53,0.04),0_14px_34px_-28px_rgba(23,76,53,0.28)] sm:p-5"
           >
             <div className="flex gap-4">
-              <div className="size-24 shrink-0 animate-pulse rounded-2xl bg-muted sm:size-28" />
+              <div className="size-20 shrink-0 animate-pulse rounded-2xl bg-muted sm:size-28" />
               <div className="flex-1 space-y-3">
                 <div className="h-5 w-2/3 animate-pulse rounded-md bg-muted" />
                 <div className="h-4 w-1/3 animate-pulse rounded-md bg-muted" />
                 <div className="flex items-center justify-between gap-4 pt-3">
-                  <div className="h-9 w-28 animate-pulse rounded-full bg-muted" />
-                  <div className="h-9 w-20 animate-pulse rounded-md bg-muted" />
+                  <div className="h-10 w-28 animate-pulse rounded-full bg-muted" />
+                  <div className="h-8 w-20 animate-pulse rounded-md bg-muted" />
                 </div>
               </div>
             </div>
@@ -124,7 +129,7 @@ function CartLoadingSkeleton() {
         ))}
       </div>
 
-      <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm">
+      <div className="rounded-[2rem] border border-forest/10 bg-card p-6 shadow-[0_2px_4px_rgba(23,76,53,0.04),0_24px_60px_-36px_rgba(23,76,53,0.28)]">
         <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
         <div className="mt-6 space-y-4">
           <div className="h-4 w-full animate-pulse rounded-md bg-muted" />
@@ -139,27 +144,33 @@ function CartLoadingSkeleton() {
 
 function CartEmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-16 text-center">
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest">
-        <ShoppingBag className="size-8" aria-hidden="true" />
+    <div className="relative isolate overflow-hidden rounded-[2rem] border border-dashed border-forest/15 bg-gradient-to-br from-card via-card to-lime/10 px-6 py-16 text-center shadow-[0_1px_2px_rgba(23,76,53,0.04),0_18px_40px_-32px_rgba(23,76,53,0.25)] sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 right-0 -z-10 size-48 rounded-full bg-lime/20 blur-3xl"
+      />
+      <div className="relative flex flex-col items-center">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-lime/25 text-forest ring-1 ring-forest/5 shadow-xs">
+          <ShoppingBag className="size-8" aria-hidden="true" />
+        </div>
+        <h2 className="mt-5 text-2xl font-bold tracking-tight text-charcoal">
+          Your cart is empty
+        </h2>
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Your basket is waiting to be filled with fresh groceries. Explore the
+          marketplace to find something delicious.
+        </p>
+        <Link
+          href="/shop"
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "mt-7 h-11 gap-2 rounded-full bg-forest px-7 font-semibold text-cream shadow-sm shadow-forest/20 hover:bg-forest/95"
+          )}
+        >
+          <ShoppingBag className="size-4" aria-hidden="true" />
+          Start Shopping
+        </Link>
       </div>
-      <h2 className="mt-4 text-xl font-bold text-charcoal">
-        Your cart is empty
-      </h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Your basket is waiting to be filled with fresh groceries. Explore the
-        marketplace to find something delicious.
-      </p>
-      <Link
-        href="/shop"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "mt-6 h-11 gap-2 rounded-full bg-forest px-6 font-semibold text-cream shadow-sm hover:bg-forest/90"
-        )}
-      >
-        <ShoppingBag className="size-4" aria-hidden="true" />
-        Start Shopping
-      </Link>
     </div>
   );
 }
@@ -177,14 +188,26 @@ function CartItemCard({
   onIncrease,
   onRemove,
 }: CartItemCardProps) {
+  const [hasImageError, setHasImageError] = useState(false);
   const unitPrice = getCartItemUnitPrice(item);
   const subtotal = getCartItemSubtotal(item);
   const hasDiscount = unitPrice < item.price;
+  const discountPercentage =
+    typeof item.discountPercentage === "number" && item.discountPercentage > 0
+      ? item.discountPercentage
+      : hasDiscount && item.price > 0
+        ? Math.round(((item.price - unitPrice) / item.price) * 100)
+        : 0;
   const availability = getItemAvailability(item);
   const productName = item.name || "Unavailable product";
   const storeName = item.storeName || "GreenBasket";
   const unit = item.unit || "Unit unavailable";
   const canOpenProduct = item.isAvailable !== false;
+  const isLowStock =
+    !availability.isUnavailable &&
+    availability.stockLimit !== null &&
+    availability.stockLimit > 0 &&
+    availability.stockLimit <= 5;
   const decreaseTarget =
     availability.isStockInsufficient && availability.stockLimit !== null
       ? availability.stockLimit
@@ -203,39 +226,74 @@ function CartItemCard({
       "This item is currently unavailable. Remove it to continue with the rest of your basket.";
   }
 
+  const productHref = `/shop/${encodeURIComponent(item.productId)}`;
+
   return (
     <article
       className={cn(
-        "rounded-2xl border bg-card p-4 shadow-sm sm:p-5",
+        "group rounded-[1.5rem] border bg-card p-4 shadow-[0_1px_2px_rgba(23,76,53,0.04),0_14px_34px_-28px_rgba(23,76,53,0.3)] transition-[border-color,box-shadow] duration-200 sm:p-5",
         availability.isUnavailable
-          ? "border-destructive/30"
-          : "border-border/80"
+          ? "border-destructive/35 bg-destructive/[0.015]"
+          : "border-forest/10 hover:border-forest/20 hover:shadow-[0_18px_40px_-28px_rgba(23,76,53,0.36)]"
       )}
     >
-      <div className="flex gap-4">
-        <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted sm:size-28">
-          {isValidImageSrc(item.image) ? (
-            <Image
-              src={item.image}
-              alt={item.imageAlt || productName}
-              fill
-              sizes="(max-width: 640px) 96px, 112px"
-              className="object-cover"
+      <div className="flex gap-3.5 sm:gap-5">
+        {canOpenProduct ? (
+          <Link
+            href={productHref}
+            aria-label={`View ${productName}`}
+            className="relative size-22 shrink-0 overflow-hidden rounded-2xl border border-forest/10 bg-gradient-to-br from-lime/15 via-cream to-card focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-28"
+          >
+            {isValidImageSrc(item.image) && !hasImageError ? (
+              <Image
+                src={item.image}
+                alt={item.imageAlt || productName}
+                fill
+                sizes="(max-width: 640px) 88px, 112px"
+                className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]"
+                onError={() => setHasImageError(true)}
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-muted-foreground">
+                <PackageOpen className="size-8 text-forest/45" aria-hidden="true" />
+              </div>
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-forest/5 ring-inset"
             />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <PackageOpen className="size-8" aria-hidden="true" />
-            </div>
-          )}
-        </div>
+            {discountPercentage > 0 && (
+              <span className="absolute top-1.5 left-1.5 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold text-charcoal shadow-xs ring-1 ring-charcoal/5">
+                -{discountPercentage}%
+              </span>
+            )}
+          </Link>
+        ) : (
+          <div className="relative size-22 shrink-0 overflow-hidden rounded-2xl border border-destructive/20 bg-muted/70 sm:size-28">
+            {isValidImageSrc(item.image) && !hasImageError ? (
+              <Image
+                src={item.image}
+                alt={item.imageAlt || productName}
+                fill
+                sizes="(max-width: 640px) 88px, 112px"
+                className="object-cover object-center opacity-70 grayscale-[35%]"
+                onError={() => setHasImageError(true)}
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-muted-foreground">
+                <PackageOpen className="size-8" aria-hidden="true" />
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h2 className="text-base font-bold tracking-tight text-charcoal sm:text-lg">
+              <h2 className="text-base leading-snug font-bold tracking-tight text-charcoal sm:text-lg">
                 {canOpenProduct ? (
                   <Link
-                    href={`/shop/${encodeURIComponent(item.productId)}`}
+                    href={productHref}
                     className="rounded-sm transition-colors hover:text-forest focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {productName}
@@ -245,20 +303,20 @@ function CartItemCard({
                 )}
               </h2>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-                <span className="inline-flex items-center gap-1.5">
-                  <Store className="size-3.5 shrink-0" aria-hidden="true" />
-                  {storeName}
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 font-medium text-charcoal/80">
+                  <Store className="size-3.5 shrink-0 text-forest" aria-hidden="true" />
+                  <span className="truncate">{storeName}</span>
                 </span>
-                <span className="hidden text-border sm:inline" aria-hidden="true">
-                  |
+                <span className="text-border" aria-hidden="true">
+                  •
                 </span>
                 <span>Unit: {unit}</span>
               </div>
             </div>
 
             {availability.statusLabel && (
-              <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
+              <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-destructive/20 bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
                 <AlertCircle className="size-3.5" aria-hidden="true" />
                 {availability.statusLabel}
               </span>
@@ -278,13 +336,13 @@ function CartItemCard({
             </p>
           )}
 
-          <div className="mt-4 flex flex-col gap-4 border-t border-border/70 pt-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-4 flex flex-col gap-3.5 border-t border-forest/10 pt-3.5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                 Unit price
               </p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                <span className="text-base font-bold text-forest tabular-nums">
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-base font-bold text-forest tabular-nums sm:text-lg">
                   {formatPrice(unitPrice)}
                 </span>
                 {hasDiscount && (
@@ -292,45 +350,57 @@ function CartItemCard({
                     {formatPrice(item.price)}
                   </span>
                 )}
+                {discountPercentage > 0 && (
+                  <span className="rounded-full bg-lime/35 px-2 py-0.5 text-[10px] font-bold text-forest">
+                    Save {discountPercentage}%
+                  </span>
+                )}
               </div>
               {availability.stockLimit !== null &&
                 availability.stockLimit > 0 && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Stock: {availability.stockLimit} available
+                  <p
+                    className={cn(
+                      "mt-1 text-xs font-medium",
+                      isLowStock ? "text-amber-700" : "text-muted-foreground"
+                    )}
+                  >
+                    {isLowStock
+                      ? `Only ${availability.stockLimit} left in stock`
+                      : `${availability.stockLimit} available`}
                   </p>
                 )}
             </div>
 
-            <div>
-              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-end">
+              <p className="text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                 Quantity
               </p>
-              <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-border bg-cream/70 p-1">
+              <div className="inline-flex h-10 items-center gap-0.5 rounded-full border border-forest/15 bg-cream/70 px-1 shadow-[0_1px_2px_rgba(23,76,53,0.04)]">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="icon-sm"
                   aria-label={`Decrease quantity of ${productName}`}
                   disabled={!availability.canDecrease}
                   onClick={() => onDecrease(item.productId, decreaseTarget)}
-                  className="rounded-full border-forest/20 text-forest hover:border-forest/40 hover:bg-lime/25 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="size-8 rounded-full text-charcoal hover:bg-lime/30 hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus className="size-3.5" aria-hidden="true" />
                 </Button>
                 <span
                   aria-live="polite"
-                  className="min-w-7 px-1 text-center text-sm font-bold text-charcoal tabular-nums"
+                  className="min-w-8 px-1 text-center text-sm font-bold text-charcoal tabular-nums"
                 >
                   {item.quantity}
                 </span>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="icon-sm"
                   aria-label={`Increase quantity of ${productName}`}
                   disabled={!availability.canIncrease}
                   onClick={() => onIncrease(item.productId, item.quantity + 1)}
-                  className="rounded-full border-forest/20 text-forest hover:border-forest/40 hover:bg-lime/25 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="size-8 rounded-full text-charcoal hover:bg-lime/30 hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
                 </Button>
@@ -338,23 +408,23 @@ function CartItemCard({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-4">
+          <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-forest/10 pt-3.5">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => onRemove(item.productId)}
-              className="h-9 gap-2 rounded-full px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="h-9 gap-1.5 rounded-full px-3 text-xs font-semibold text-destructive/90 hover:bg-destructive/10 hover:text-destructive sm:text-sm"
             >
               <Trash2 className="size-3.5" aria-hidden="true" />
               Remove
             </Button>
 
             <div className="text-right">
-              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                 Subtotal
               </p>
-              <p className="mt-0.5 text-lg font-bold text-forest tabular-nums">
+              <p className="mt-0.5 text-lg font-bold text-forest tabular-nums sm:text-xl">
                 {formatPrice(subtotal)}
               </p>
             </div>
@@ -368,94 +438,116 @@ function CartItemCard({
 interface CartSummaryProps {
   totalCount: number;
   totalPrice: number;
+  totalSavings: number;
   hasUnavailableItems: boolean;
 }
 
 function CartSummary({
   totalCount,
   totalPrice,
+  totalSavings,
   hasUnavailableItems,
 }: CartSummaryProps) {
   return (
     <aside
       aria-label="Cart summary"
-      className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24"
+      className="overflow-hidden rounded-[2rem] border border-forest/10 bg-card shadow-[0_2px_4px_rgba(23,76,53,0.04),0_24px_60px_-36px_rgba(23,76,53,0.32)] lg:sticky lg:top-24"
     >
-      <div className="flex items-center gap-2.5">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-lime/25 text-forest">
-          <ShoppingBag className="size-5" aria-hidden="true" />
-        </span>
-        <h2 className="text-lg font-bold tracking-tight text-charcoal">
-          Order Summary
-        </h2>
+      <div className="border-b border-forest/10 bg-gradient-to-br from-lime/20 via-card to-card px-5 py-4 sm:px-6 sm:py-5">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-lime/30 text-forest ring-1 ring-forest/10">
+            <ShoppingBag className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-charcoal">
+              Order Summary
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Ready for doorstep delivery
+            </p>
+          </div>
+        </div>
       </div>
 
-      <dl className="mt-5 space-y-3 text-sm">
-        <div className="flex items-center justify-between gap-4">
-          <dt className="text-muted-foreground">Total quantity</dt>
-          <dd className="font-semibold text-charcoal tabular-nums">
-            {totalCount} {totalCount === 1 ? "item" : "items"}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 border-t border-border/70 pt-3">
-          <dt className="font-semibold text-charcoal">Total price</dt>
-          <dd className="text-2xl font-bold text-forest tabular-nums">
-            {formatPrice(totalPrice)}
-          </dd>
-        </div>
-      </dl>
-
-      {hasUnavailableItems && (
-        <p
-          id="checkout-unavailable-reason"
-          role="status"
-          className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive"
-        >
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>
-            Checkout is unavailable because one or more items are unavailable
-            or exceed available stock. Adjust or remove them to proceed.
-          </span>
-        </p>
-      )}
-
-      {hasUnavailableItems ? (
-        <button
-          type="button"
-          disabled
-          aria-describedby="checkout-unavailable-reason"
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+      <div className="p-5 sm:p-6">
+        <dl className="space-y-3 text-sm">
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-muted-foreground">Total quantity</dt>
+            <dd className="font-semibold text-charcoal tabular-nums">
+              {totalCount} {totalCount === 1 ? "item" : "items"}
+            </dd>
+          </div>
+          {totalSavings > 0 && (
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-muted-foreground">Discount savings</dt>
+              <dd className="font-semibold text-forest tabular-nums">
+                -{formatPrice(totalSavings)}
+              </dd>
+            </div>
           )}
-        >
-          Proceed to Checkout
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </button>
-      ) : (
+          <div className="flex items-baseline justify-between gap-4 border-t border-forest/10 pt-3.5">
+            <dt className="font-semibold text-charcoal">Total price</dt>
+            <dd className="text-2xl font-bold tracking-tight text-forest tabular-nums sm:text-[1.75rem]">
+              {formatPrice(totalPrice)}
+            </dd>
+          </div>
+        </dl>
+
+        {hasUnavailableItems && (
+          <p
+            id="checkout-unavailable-reason"
+            role="status"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-xs leading-relaxed text-destructive"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              Checkout is unavailable because one or more items are unavailable
+              or exceed available stock. Adjust or remove them to proceed.
+            </span>
+          </p>
+        )}
+
+        {hasUnavailableItems ? (
+          <button
+            type="button"
+            disabled
+            aria-describedby="checkout-unavailable-reason"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-[0_10px_24px_-12px_rgba(23,76,53,0.65)] hover:bg-forest/95 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+            )}
+          >
+            Proceed to Checkout
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </button>
+        ) : (
+          <Link
+            href="/dashboard/customer/checkout"
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-[0_10px_24px_-12px_rgba(23,76,53,0.65)] hover:bg-forest/95"
+            )}
+          >
+            Proceed to Checkout
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        )}
+
         <Link
-          href="/dashboard/customer/checkout"
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "mt-5 h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-cream shadow-md shadow-forest/20 hover:bg-forest/90"
-          )}
+          href="/shop"
+          className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-lime/20 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          Proceed to Checkout
-          <ArrowRight className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Continue Shopping
         </Link>
-      )}
 
-      <Link
-        href="/shop"
-        className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-forest transition-colors hover:bg-forest/5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Continue Shopping
-      </Link>
-
-      <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-        You will confirm delivery details and payment on the checkout page.
-      </p>
+        <div className="mt-4 flex items-center justify-center gap-2 border-t border-forest/10 pt-4 text-center text-xs text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0 text-forest" aria-hidden="true" />
+          <span>
+            Confirm delivery details &amp; payment on the checkout page.
+          </span>
+        </div>
+      </div>
     </aside>
   );
 }
@@ -477,6 +569,19 @@ export function CartView() {
     () =>
       roundCurrency(
         items.reduce((sum, item) => sum + getCartItemSubtotal(item), 0)
+      ),
+    [items]
+  );
+  const totalSavings = useMemo(
+    () =>
+      roundCurrency(
+        items.reduce((sum, item) => {
+          const unitPrice = getCartItemUnitPrice(item);
+          if (item.price > unitPrice) {
+            return sum + (item.price - unitPrice) * item.quantity;
+          }
+          return sum;
+        }, 0)
       ),
     [items]
   );
@@ -516,15 +621,22 @@ export function CartView() {
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_376px] lg:items-start">
         <section aria-label="Cart items" className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-charcoal/80">
+              {items.length} {items.length === 1 ? "product" : "products"} in
+              your basket
+              <span className="ml-1.5 font-normal text-muted-foreground">
+                ({totalCount} {totalCount === 1 ? "unit" : "units"})
+              </span>
+            </p>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={clearCart}
-              className="h-9 gap-2 rounded-full px-3 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="h-9 gap-1.5 rounded-full border border-forest/10 bg-card/80 px-3.5 text-xs font-semibold text-muted-foreground shadow-[0_1px_2px_rgba(23,76,53,0.03)] hover:border-destructive/25 hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="size-3.5" aria-hidden="true" />
               Clear cart
@@ -544,6 +656,7 @@ export function CartView() {
         <CartSummary
           totalCount={totalCount}
           totalPrice={totalPrice}
+          totalSavings={totalSavings}
           hasUnavailableItems={hasUnavailableItems}
         />
       </div>

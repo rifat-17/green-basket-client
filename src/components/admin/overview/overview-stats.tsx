@@ -19,6 +19,7 @@ export interface AdminOverviewStatsProps {
 interface StatCardConfig {
   label: string;
   value: string;
+  description: string;
   icon: LucideIcon;
   iconClassName: string;
 }
@@ -43,50 +44,58 @@ export function AdminOverviewStatsGrid({ stats }: AdminOverviewStatsProps) {
     {
       label: "Total Customers",
       value: formatCount(stats.totalCustomers),
+      description: "Registered marketplace buyers",
       icon: Users,
-      iconClassName: "bg-lime/25 text-forest",
+      iconClassName: "bg-lime/25 text-forest ring-1 ring-forest/15",
     },
     {
       label: "Total Store Managers",
       value: formatCount(stats.totalStoreManagers),
+      description: "Store manager accounts",
       icon: UserCog,
-      iconClassName: "bg-lime/30 text-forest",
+      iconClassName: "bg-lime/30 text-forest ring-1 ring-forest/15",
     },
     {
       label: "Total Stores",
       value: formatCount(stats.totalStores),
+      description: "Marketplace grocery stores",
       icon: Store,
-      iconClassName: "bg-lime/25 text-forest",
+      iconClassName: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
     },
     {
       label: "Total Products",
       value: formatCount(stats.totalProducts),
+      description: "Listed catalog items",
       icon: Package,
-      iconClassName: "bg-accent text-forest",
+      iconClassName: "bg-lime/25 text-forest ring-1 ring-forest/15",
     },
     {
       label: "Total Orders",
       value: formatCount(stats.totalOrders),
+      description: "All marketplace orders",
       icon: ShoppingBag,
-      iconClassName: "bg-lime/25 text-forest",
+      iconClassName: "bg-lime/25 text-forest ring-1 ring-forest/15",
     },
     {
       label: "Pending Orders",
       value: formatCount(stats.pendingOrders),
+      description: "Awaiting fulfillment",
       icon: Clock,
-      iconClassName: "bg-amber-100 text-amber-800",
+      iconClassName: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
     },
     {
       label: "Delivered Orders",
       value: formatCount(stats.deliveredOrders),
+      description: "Completed deliveries",
       icon: CheckCircle2,
-      iconClassName: "bg-forest text-cream",
+      iconClassName: "bg-forest text-lime ring-1 ring-forest/20",
     },
     {
       label: "Total Revenue",
       value: formatUsd(stats.totalRevenue),
+      description: "Confirmed platform revenue",
       icon: DollarSign,
-      iconClassName: "bg-accent text-forest",
+      iconClassName: "bg-lime/35 text-forest ring-1 ring-forest/15",
     },
   ];
 
@@ -99,20 +108,23 @@ export function AdminOverviewStatsGrid({ stats }: AdminOverviewStatsProps) {
           return (
             <article
               key={card.label}
-              className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+              className="group relative overflow-hidden rounded-[1.5rem] border border-border/80 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-forest/20 hover:shadow-md sm:p-6"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                     {card.label}
                   </p>
-                  <p className="mt-2 text-3xl font-bold tracking-tight text-charcoal tabular-nums">
+                  <p className="mt-2.5 text-3xl font-bold tracking-tight text-charcoal tabular-nums">
                     {card.value}
+                  </p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {card.description}
                   </p>
                 </div>
                 <span
                   className={cn(
-                    "flex size-11 shrink-0 items-center justify-center rounded-2xl",
+                    "flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-200 group-hover:scale-105",
                     card.iconClassName
                   )}
                 >

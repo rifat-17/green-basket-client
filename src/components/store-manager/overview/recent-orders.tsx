@@ -13,18 +13,18 @@ import { formatPrice } from "@/types/product";
 const RECENT_ORDERS_LIMIT = 5;
 
 const ORDER_STATUS_STYLES: Record<string, string> = {
-  PENDING: "bg-lime/25 text-forest",
-  CONFIRMED: "bg-forest text-cream",
-  PROCESSING: "bg-amber-100 text-amber-800",
-  READY_FOR_PICKUP: "bg-secondary text-forest",
-  OUT_FOR_DELIVERY: "bg-accent text-forest",
-  DELIVERED: "bg-lime/40 text-forest",
-  CANCELLED: "bg-destructive/10 text-destructive",
+  PENDING: "bg-lime/25 text-forest ring-1 ring-forest/15",
+  CONFIRMED: "bg-forest text-cream ring-1 ring-forest/20",
+  PROCESSING: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+  READY_FOR_PICKUP: "bg-secondary text-forest ring-1 ring-forest/15",
+  OUT_FOR_DELIVERY: "bg-accent text-forest ring-1 ring-forest/15",
+  DELIVERED: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  CANCELLED: "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
 };
 
 const PAYMENT_STATUS_STYLES: Record<string, string> = {
-  PAID: "bg-lime/30 text-forest",
-  UNPAID: "bg-amber-100 text-amber-800",
+  PAID: "bg-lime/30 text-forest ring-1 ring-forest/15",
+  UNPAID: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
 };
 
 export interface RecentOrdersProps {
@@ -100,7 +100,7 @@ function getStoreSubtotal(order: StoreManagerRecentOrder): number {
 function RecentOrdersEmptyState() {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-lime/25 text-forest">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-lime/25 text-forest ring-1 ring-forest/15">
         <PackageOpen className="size-7" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-lg font-bold text-charcoal">
@@ -122,28 +122,32 @@ export function RecentOrders({ orders }: RecentOrdersProps) {
   return (
     <section
       aria-labelledby="store-manager-recent-orders-heading"
-      className="rounded-3xl border border-border/80 bg-card shadow-sm"
+      className="overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-sm"
     >
-      <div className="flex flex-col gap-3 border-b border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <ShoppingBag className="size-3.5" aria-hidden="true" />
-            Activity
-          </p>
-          <h2
-            id="store-manager-recent-orders-heading"
-            className="mt-1 text-xl font-bold tracking-tight text-charcoal"
-          >
-            Recent Orders
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The 5 most recent orders for your store.
-          </p>
+      <div className="flex flex-col gap-3 border-b border-border/70 bg-gradient-to-r from-cream/90 via-card to-lime/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest ring-1 ring-forest/15">
+            <ShoppingBag className="size-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Activity
+            </p>
+            <h2
+              id="store-manager-recent-orders-heading"
+              className="mt-0.5 text-xl font-bold tracking-tight text-charcoal"
+            >
+              Recent Orders
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              The 5 most recent orders for your store.
+            </p>
+          </div>
         </div>
 
         <Link
           href="/dashboard/store-manager/orders"
-          className="inline-flex w-fit items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-forest transition-colors hover:text-forest/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-forest/15 bg-card px-4 py-2 text-sm font-semibold text-forest shadow-2xs transition-colors hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           View all orders
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -231,7 +235,7 @@ export function RecentOrders({ orders }: RecentOrdersProps) {
             {latestOrders.map((order) => (
               <article
                 key={order._id}
-                className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
+                className="rounded-[1.5rem] border border-border/80 bg-card p-4 shadow-sm"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <span className="font-mono font-bold tracking-tight text-charcoal">

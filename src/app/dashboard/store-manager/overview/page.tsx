@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   LayoutDashboard,
   RefreshCw,
   Store,
@@ -29,12 +31,13 @@ function OverviewLoadingSkeleton() {
         {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+            className="rounded-[1.5rem] border border-border/80 bg-card p-5 shadow-sm sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-2.5">
-                <div className="h-4 w-24 animate-pulse rounded-md bg-muted" />
+                <div className="h-3.5 w-24 animate-pulse rounded-md bg-muted" />
                 <div className="h-9 w-16 animate-pulse rounded-md bg-muted" />
+                <div className="h-3 w-32 animate-pulse rounded-md bg-muted" />
               </div>
               <div className="size-11 animate-pulse rounded-2xl bg-muted" />
             </div>
@@ -46,19 +49,19 @@ function OverviewLoadingSkeleton() {
         {Array.from({ length: 2 }).map((_, index) => (
           <div
             key={index}
-            className="h-72 animate-pulse rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6"
+            className="h-80 animate-pulse rounded-[2rem] border border-border/80 bg-card p-5 shadow-sm sm:p-6"
           />
         ))}
       </div>
 
-      <div className="rounded-3xl border border-border/80 bg-card shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border/70 bg-cream/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="space-y-2">
-            <div className="h-4 w-24 animate-pulse rounded-md bg-muted" />
+            <div className="h-3.5 w-24 animate-pulse rounded-md bg-muted" />
             <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
             <div className="h-4 w-56 animate-pulse rounded-md bg-muted" />
           </div>
-          <div className="h-8 w-28 animate-pulse rounded-full bg-muted" />
+          <div className="h-9 w-36 animate-pulse rounded-full bg-muted" />
         </div>
         <div className="divide-y divide-border/70">
           {Array.from({ length: 5 }).map((_, index) => (
@@ -96,9 +99,9 @@ function OverviewErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-3xl border border-destructive/25 bg-card/70 px-6 py-16 text-center"
+      className="flex flex-col items-center justify-center rounded-[2rem] border border-destructive/25 bg-card/90 px-6 py-16 text-center shadow-sm"
     >
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+      <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/20">
         <AlertCircle className="size-8" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-xl font-bold text-charcoal">
@@ -184,20 +187,50 @@ export default function StoreManagerOverviewPage() {
       : null);
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="mb-6 flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime shadow-sm shadow-forest/20">
-          <LayoutDashboard className="size-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-charcoal">
-            Store Overview
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Track your store&apos;s products, orders, and sales at a glance.
-          </p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <section className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-lime/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 -left-10 size-44 rounded-full bg-forest/10 blur-3xl"
+        />
+
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime shadow-sm shadow-forest/20 ring-1 ring-forest/15">
+              <LayoutDashboard className="size-6" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold tracking-wider text-forest uppercase">
+                Store Manager Workspace
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
+                Store Overview
+              </h2>
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Track your store&apos;s products, orders, and sales at a glance.
+              </p>
+              {status === "success" && overview?.store?.name ? (
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-forest/15 bg-cream/90 px-3.5 py-1.5 text-xs font-semibold text-forest shadow-2xs">
+                  <Store className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>Assigned Store: {overview.store.name}</span>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <Link
+            href="/dashboard/store-manager/orders"
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-forest/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Manage Orders
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-      </div>
+      </section>
 
       {status === "loading" ? (
         <OverviewLoadingSkeleton />
@@ -211,12 +244,6 @@ export default function StoreManagerOverviewPage() {
         />
       ) : (
         <div className="space-y-6">
-          {overview.store?.name ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-forest/15 bg-card px-4 py-2 text-sm font-semibold text-forest shadow-xs">
-              <Store className="size-4 shrink-0" aria-hidden="true" />
-              <span>Assigned Store: {overview.store.name}</span>
-            </div>
-          ) : null}
           <OverviewStats stats={stats} />
           <OverviewCharts
             dailySales={overview.dailySales ?? []}

@@ -4,11 +4,13 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { DashboardSidebarContent } from "@/components/dashboard/dashboard-sidebar";
+import type { NavbarUser } from "@/components/layout/profile-menu";
 import type { UserRole } from "@/lib/roles";
 
 export interface MobileDashboardDrawerProps {
   open: boolean;
   role: UserRole;
+  user?: NavbarUser;
   isSigningOut: boolean;
   onClose: () => void;
   onSignOut: () => Promise<void>;
@@ -17,6 +19,7 @@ export interface MobileDashboardDrawerProps {
 export function MobileDashboardDrawer({
   open,
   role,
+  user,
   isSigningOut,
   onClose,
   onSignOut,
@@ -73,19 +76,20 @@ export function MobileDashboardDrawer({
               duration: shouldReduceMotion ? 0.12 : 0.25,
               ease: "easeOut",
             }}
-            className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-sidebar-border bg-sidebar shadow-2xl"
+            className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-forest/10 bg-sidebar shadow-2xl"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close dashboard navigation"
-              className="absolute top-3.5 right-3.5 inline-flex size-9 items-center justify-center rounded-full text-charcoal/80 transition-colors hover:bg-forest/10 hover:text-forest focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="absolute top-3.5 right-3.5 inline-flex size-9 items-center justify-center rounded-full border border-forest/10 bg-card/85 text-charcoal/80 shadow-[0_1px_2px_rgba(23,76,53,0.04)] transition-colors hover:border-forest/25 hover:bg-lime/20 hover:text-forest focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
 
             <DashboardSidebarContent
               role={role}
+              user={user}
               isSigningOut={isSigningOut}
               onSignOut={async () => {
                 await onSignOut();

@@ -60,7 +60,7 @@ function ChartEmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="flex size-12 items-center justify-center rounded-2xl bg-lime/25 text-forest">
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-lime/25 text-forest ring-1 ring-forest/15">
         <PackageOpen className="size-6" aria-hidden="true" />
       </div>
       <p className="mt-3 text-sm font-semibold text-charcoal">{title}</p>
@@ -73,22 +73,18 @@ function ChartEmptyState({
 
 function RevenueLoadingSkeleton() {
   return (
-    <div
-      aria-label="Loading revenue chart"
-      aria-busy="true"
-      className="pt-5"
-    >
-      <div className="grid h-48 grid-cols-7 items-end gap-2 sm:gap-3">
+    <div aria-label="Loading revenue chart" aria-busy="true" className="pt-2">
+      <div className="grid h-52 grid-cols-7 items-end gap-2 sm:gap-3">
         {Array.from({ length: 7 }).map((_, index) => (
           <div
             key={index}
             className="flex h-full flex-col items-center justify-end gap-2"
           >
             <div className="h-3.5 w-10 animate-pulse rounded bg-muted" />
-            <div className="flex h-32 w-full items-end justify-center rounded-xl bg-muted/45 p-1">
+            <div className="flex h-36 w-full items-end justify-center rounded-2xl bg-cream/85 p-1.5 ring-1 ring-border/50">
               <div
                 style={{ height: `${30 + ((index * 17) % 55)}%` }}
-                className="w-full max-w-9 animate-pulse rounded-lg bg-muted"
+                className="w-full max-w-10 animate-pulse rounded-xl bg-muted"
               />
             </div>
             <div className="h-3 w-10 animate-pulse rounded bg-muted" />
@@ -121,167 +117,187 @@ export function AdminOverviewCharts({
   return (
     <section
       aria-label="Admin analytics charts"
-      className="mt-6 grid gap-6 lg:grid-cols-2"
+      className="grid gap-6 lg:grid-cols-2"
     >
       {/* Orders & Marketplace Overview */}
-      <article className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              <Layers className="size-3.5" aria-hidden="true" />
-              Orders &amp; Catalog
-            </p>
-            <h3 className="mt-1 text-lg font-bold tracking-tight text-charcoal">
-              Orders Overview
-            </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Platform-wide marketplace scale across users, stores, products, and orders.
-            </p>
+      <article className="flex flex-col overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 bg-gradient-to-r from-cream/90 via-card to-lime/10 px-5 py-5 sm:px-6">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest ring-1 ring-forest/15">
+              <Layers className="size-4" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Orders &amp; Catalog
+              </p>
+              <h3 className="mt-0.5 text-lg font-bold tracking-tight text-charcoal">
+                Orders Overview
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Platform-wide scale across users, stores, products, and orders.
+              </p>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-forest tabular-nums">
+          <div className="rounded-2xl border border-forest/15 bg-card px-3.5 py-2 text-right shadow-2xs">
+            <p className="text-base font-bold text-forest tabular-nums sm:text-lg">
               {stats.totalOrders}
             </p>
-            <p className="text-xs text-muted-foreground">Total orders</p>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              Total orders
+            </p>
           </div>
         </div>
 
-        {maxMarketplaceCount <= 0 ? (
-          <ChartEmptyState
-            title="No marketplace activity yet"
-            description="Customers, stores, products, and orders will appear here once created."
-          />
-        ) : (
-          <div className="pt-5">
-            <div
-              role="img"
-              aria-label={`Marketplace overview: ${marketplaceItems
-                .map((item) => `${item.label} ${item.count}`)
-                .join(", ")}`}
-              className="grid h-48 grid-cols-5 items-end gap-2 sm:gap-3"
-            >
-              {marketplaceItems.map((item) => {
-                const heightPercent =
-                  item.count > 0
-                    ? Math.max((item.count / maxMarketplaceCount) * 100, 8)
-                    : 0;
+        <div className="flex-1 p-5 sm:p-6">
+          {maxMarketplaceCount <= 0 ? (
+            <ChartEmptyState
+              title="No marketplace activity yet"
+              description="Customers, stores, products, and orders will appear here once created."
+            />
+          ) : (
+            <div className="overflow-x-auto pb-1">
+              <div
+                role="img"
+                aria-label={`Marketplace overview: ${marketplaceItems
+                  .map((item) => `${item.label} ${item.count}`)
+                  .join(", ")}`}
+                className="grid h-52 min-w-[340px] grid-cols-5 items-end gap-2 sm:gap-3"
+              >
+                {marketplaceItems.map((item) => {
+                  const heightPercent =
+                    item.count > 0
+                      ? Math.max((item.count / maxMarketplaceCount) * 100, 10)
+                      : 0;
 
-                return (
-                  <div
-                    key={item.key}
-                    className="flex h-full flex-col items-center justify-end gap-2"
-                  >
-                    <span className="text-xs font-semibold text-charcoal tabular-nums">
-                      {item.count}
-                    </span>
-                    <div className="flex h-32 w-full items-end justify-center rounded-xl bg-muted/45 p-1">
-                      {heightPercent > 0 ? (
-                        <div
-                          title={`${item.label}: ${item.count}`}
-                          style={{ height: `${heightPercent}%` }}
-                          className={cn(
-                            "w-full max-w-10 rounded-lg transition-all",
-                            item.key === "orders"
-                              ? "bg-forest hover:bg-forest/85"
-                              : "bg-lime hover:bg-lime/85"
-                          )}
-                        />
-                      ) : (
-                        <div className="h-1 w-full max-w-10 rounded-full bg-border/80" />
-                      )}
+                  return (
+                    <div
+                      key={item.key}
+                      className="flex h-full flex-col items-center justify-end gap-2"
+                    >
+                      <span className="text-xs font-semibold text-charcoal tabular-nums">
+                        {item.count}
+                      </span>
+                      <div className="flex h-36 w-full items-end justify-center rounded-2xl bg-cream/85 p-1.5 ring-1 ring-border/50">
+                        {heightPercent > 0 ? (
+                          <div
+                            title={`${item.label}: ${item.count}`}
+                            style={{ height: `${heightPercent}%` }}
+                            className={cn(
+                              "w-full max-w-10 rounded-xl transition-all duration-200",
+                              item.key === "orders"
+                                ? "bg-forest hover:bg-forest/85"
+                                : "bg-lime hover:bg-lime/85"
+                            )}
+                          />
+                        ) : (
+                          <div className="h-1 w-full max-w-10 rounded-full bg-border/80" />
+                        )}
+                      </div>
+                      <span className="text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+                        {item.label}
+                      </span>
                     </div>
-                    <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-                      {item.label}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </article>
 
       {/* Order Status Distribution */}
-      <article className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              <BarChart3 className="size-3.5" aria-hidden="true" />
-              Status Breakdown
-            </p>
-            <h3 className="mt-1 text-lg font-bold tracking-tight text-charcoal">
-              Order Status Distribution
-            </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Share of pending, delivered, and other marketplace orders.
-            </p>
+      <article className="flex flex-col overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 bg-gradient-to-r from-cream/90 via-card to-lime/10 px-5 py-5 sm:px-6">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest ring-1 ring-forest/15">
+              <BarChart3 className="size-4" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Status Breakdown
+              </p>
+              <h3 className="mt-0.5 text-lg font-bold tracking-tight text-charcoal">
+                Order Status Distribution
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Share of pending, delivered, and other marketplace orders.
+              </p>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-charcoal tabular-nums">
+          <div className="rounded-2xl border border-border/80 bg-card px-3.5 py-2 text-right shadow-2xs">
+            <p className="text-base font-bold text-charcoal tabular-nums sm:text-lg">
               {statusBreakdown.totalOrders}
             </p>
-            <p className="text-xs text-muted-foreground">Total orders</p>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              Total orders
+            </p>
           </div>
         </div>
 
-        {statusBreakdown.totalOrders === 0 ? (
-          <ChartEmptyState
-            title="No order status data yet"
-            description="Orders placed across stores will be grouped by status here."
-          />
-        ) : (
-          <div className="space-y-4 pt-5">
-            {statusBreakdown.items.map((entry) => (
-              <div key={entry.key} className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-charcoal">
-                    {entry.label}
-                  </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    <strong className="font-semibold text-charcoal">
-                      {entry.count}
-                    </strong>{" "}
-                    ({entry.percentage}%)
-                  </span>
+        <div className="flex-1 p-5 sm:p-6">
+          {statusBreakdown.totalOrders === 0 ? (
+            <ChartEmptyState
+              title="No order status data yet"
+              description="Orders placed across stores will be grouped by status here."
+            />
+          ) : (
+            <div className="space-y-4">
+              {statusBreakdown.items.map((entry) => (
+                <div key={entry.key} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-charcoal">
+                      {entry.label}
+                    </span>
+                    <span className="text-muted-foreground tabular-nums">
+                      <strong className="font-semibold text-charcoal">
+                        {entry.count}
+                      </strong>{" "}
+                      ({entry.percentage}%)
+                    </span>
+                  </div>
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-cream/90 ring-1 ring-border/50">
+                    <div
+                      style={{ width: `${entry.percentage}%` }}
+                      className={cn(
+                        "h-full rounded-full transition-all duration-300",
+                        entry.barClassName
+                      )}
+                    />
+                  </div>
                 </div>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-muted/70">
-                  <div
-                    style={{ width: `${entry.percentage}%` }}
-                    className={cn(
-                      "h-full rounded-full transition-all",
-                      entry.barClassName
-                    )}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </article>
 
       {/* Revenue Overview */}
-      <article className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 lg:col-span-2">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              <TrendingUp className="size-3.5" aria-hidden="true" />
-              7-Day Trend
-            </p>
-            <h3 className="mt-1 text-lg font-bold tracking-tight text-charcoal">
-              Revenue Overview
-            </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Succeeded payment volume over the last 7 days (UTC).
-              {hasTruncatedTransactions
-                ? ` Based on the latest ${transactions.length} of ${transactionsTotalCount} transactions.`
-                : ""}
-            </p>
+      <article className="flex flex-col overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-sm lg:col-span-2">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 bg-gradient-to-r from-cream/90 via-card to-lime/10 px-5 py-5 sm:px-6">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-forest/10 text-forest ring-1 ring-forest/15">
+              <TrendingUp className="size-4" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                7-Day Trend
+              </p>
+              <h3 className="mt-0.5 text-lg font-bold tracking-tight text-charcoal">
+                Revenue Overview
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Succeeded payment volume over the last 7 days (UTC).
+                {hasTruncatedTransactions
+                  ? ` Based on the latest ${transactions.length} of ${transactionsTotalCount} transactions.`
+                  : ""}
+              </p>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-forest tabular-nums">
+          <div className="rounded-2xl border border-forest/15 bg-card px-4 py-2 text-right shadow-2xs">
+            <p className="text-base font-bold text-forest tabular-nums sm:text-lg">
               {formatUsd(stats.totalRevenue)}
             </p>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-[11px] font-medium text-muted-foreground tabular-nums">
               {revenueStatus === "success"
                 ? `${formatUsd(revenueSeries.totalWindowRevenue)} in last 7d (${revenueSeries.totalWindowTransactions} ${revenueSeries.totalWindowTransactions === 1 ? "txn" : "txns"})`
                 : "Total platform revenue"}
@@ -289,85 +305,87 @@ export function AdminOverviewCharts({
           </div>
         </div>
 
-        {revenueStatus === "loading" ? (
-          <RevenueLoadingSkeleton />
-        ) : revenueStatus === "error" ? (
-          <div
-            role="alert"
-            className="flex flex-col items-center justify-center px-4 py-10 text-center"
-          >
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-              <AlertCircle className="size-6" aria-hidden="true" />
-            </div>
-            <p className="mt-3 text-sm font-semibold text-charcoal">
-              Unable to load revenue trend
-            </p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-              {revenueError ?? "Please try again."}
-            </p>
-            {onRetryRevenue ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onRetryRevenue}
-                className="mt-4 gap-1.5 rounded-full"
-              >
-                <RefreshCw className="size-3.5" aria-hidden="true" />
-                Retry
-              </Button>
-            ) : null}
-          </div>
-        ) : revenueSeries.maxDailyRevenue <= 0 ? (
-          <ChartEmptyState
-            title="No revenue in the last 7 days"
-            description="Succeeded payments will appear in this daily revenue trend chart."
-          />
-        ) : (
-          <div className="pt-5">
+        <div className="p-5 sm:p-6">
+          {revenueStatus === "loading" ? (
+            <RevenueLoadingSkeleton />
+          ) : revenueStatus === "error" ? (
             <div
-              role="img"
-              aria-label={`7-day revenue overview totaling ${formatUsd(revenueSeries.totalWindowRevenue)}`}
-              className="grid h-48 grid-cols-7 items-end gap-2 sm:gap-3"
+              role="alert"
+              className="flex flex-col items-center justify-center px-4 py-10 text-center"
             >
-              {revenueSeries.points.map((point) => {
-                const heightPercent =
-                  point.revenue > 0
-                    ? Math.max(
-                        (point.revenue / revenueSeries.maxDailyRevenue) * 100,
-                        8
-                      )
-                    : 0;
-                const label = formatShortUtcDate(point.date);
-
-                return (
-                  <div
-                    key={point.date}
-                    className="flex h-full flex-col items-center justify-end gap-2"
-                  >
-                    <span className="text-[11px] font-semibold text-charcoal tabular-nums">
-                      {point.revenue > 0 ? formatUsd(point.revenue) : "—"}
-                    </span>
-                    <div className="flex h-32 w-full items-end justify-center rounded-xl bg-muted/45 p-1">
-                      {heightPercent > 0 ? (
-                        <div
-                          title={`${label}: ${formatUsd(point.revenue)} (${point.transactions} ${point.transactions === 1 ? "transaction" : "transactions"})`}
-                          style={{ height: `${heightPercent}%` }}
-                          className="w-full max-w-10 rounded-lg bg-forest transition-all hover:bg-forest/85"
-                        />
-                      ) : (
-                        <div className="h-1 w-full max-w-10 rounded-full bg-border/80" />
-                      )}
-                    </div>
-                    <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-                      {label}
-                    </span>
-                  </div>
-                );
-              })}
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/20">
+                <AlertCircle className="size-6" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-sm font-semibold text-charcoal">
+                Unable to load revenue trend
+              </p>
+              <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                {revenueError ?? "Please try again."}
+              </p>
+              {onRetryRevenue ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRetryRevenue}
+                  className="mt-4 gap-1.5 rounded-full"
+                >
+                  <RefreshCw className="size-3.5" aria-hidden="true" />
+                  Retry
+                </Button>
+              ) : null}
             </div>
-          </div>
-        )}
+          ) : revenueSeries.maxDailyRevenue <= 0 ? (
+            <ChartEmptyState
+              title="No revenue in the last 7 days"
+              description="Succeeded payments will appear in this daily revenue trend chart."
+            />
+          ) : (
+            <div className="overflow-x-auto pb-1">
+              <div
+                role="img"
+                aria-label={`7-day revenue overview totaling ${formatUsd(revenueSeries.totalWindowRevenue)}`}
+                className="grid h-52 min-w-[420px] grid-cols-7 items-end gap-2 sm:gap-3"
+              >
+                {revenueSeries.points.map((point) => {
+                  const heightPercent =
+                    point.revenue > 0
+                      ? Math.max(
+                          (point.revenue / revenueSeries.maxDailyRevenue) * 100,
+                          10
+                        )
+                      : 0;
+                  const label = formatShortUtcDate(point.date);
+
+                  return (
+                    <div
+                      key={point.date}
+                      className="flex h-full flex-col items-center justify-end gap-2"
+                    >
+                      <span className="text-[11px] font-semibold text-charcoal tabular-nums">
+                        {point.revenue > 0 ? formatUsd(point.revenue) : "—"}
+                      </span>
+                      <div className="flex h-36 w-full items-end justify-center rounded-2xl bg-cream/85 p-1.5 ring-1 ring-border/50">
+                        {heightPercent > 0 ? (
+                          <div
+                            title={`${label}: ${formatUsd(point.revenue)} (${point.transactions} ${point.transactions === 1 ? "transaction" : "transactions"})`}
+                            style={{ height: `${heightPercent}%` }}
+                            className="w-full max-w-10 rounded-xl bg-forest transition-all duration-200 hover:bg-forest/85"
+                          />
+                        ) : (
+                          <div className="h-1 w-full max-w-10 rounded-full bg-border/80" />
+                        )}
+                      </div>
+                      <span className="text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+                        {label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
       </article>
     </section>
   );

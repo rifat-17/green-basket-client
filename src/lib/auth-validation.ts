@@ -1,4 +1,7 @@
 import type { UserRole } from "@/lib/roles";
+import { validatePassword } from "./password-policy.js";
+
+export { validatePassword };
 
 export type RegistrationRole = Extract<UserRole, "CUSTOMER" | "STORE_MANAGER">;
 
@@ -33,35 +36,6 @@ export interface PasswordValidationResult {
   hasUppercase: boolean;
   hasLowercase: boolean;
   message?: string;
-}
-
-export function validatePassword(password: string): PasswordValidationResult {
-  const hasMinLength = password.length >= 6;
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasLowercase = /[a-z]/.test(password);
-  const isValid = hasMinLength && hasUppercase && hasLowercase;
-
-  if (isValid) {
-    return {
-      isValid: true,
-      hasMinLength,
-      hasUppercase,
-      hasLowercase,
-    };
-  }
-
-  const missing: string[] = [];
-  if (!hasMinLength) missing.push("at least 6 characters");
-  if (!hasUppercase) missing.push("one uppercase letter");
-  if (!hasLowercase) missing.push("one lowercase letter");
-
-  return {
-    isValid: false,
-    hasMinLength,
-    hasUppercase,
-    hasLowercase,
-    message: `Password must contain ${missing.join(", ")}.`,
-  };
 }
 
 export function validateRegistrationForm(

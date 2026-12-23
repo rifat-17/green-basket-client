@@ -7,6 +7,7 @@ import {
     roleAdditionalField,
     roleDatabaseHooks,
 } from "./auth-role-guard";
+import { registrationPasswordGuard } from "./auth-password-guard";
 
 import {
     resolveMongoDatabaseName,
@@ -37,6 +38,9 @@ export const auth = betterAuth({
         },
     },
     databaseHooks: roleDatabaseHooks,
+    hooks: {
+        before: registrationPasswordGuard,
+    },
     emailAndPassword: {
         enabled: true,
         minPasswordLength: 6,

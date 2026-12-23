@@ -8,8 +8,13 @@ import {
     roleDatabaseHooks,
 } from "./auth-role-guard";
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
-const db = client.db('greenBasket');
+import {
+    resolveMongoDatabaseName,
+    resolveMongoUri,
+} from "./mongodb-config";
+
+const client = new MongoClient(resolveMongoUri(process.env.MONGODB_URI));
+const db = client.db(resolveMongoDatabaseName(process.env.MONGODB_DB_NAME));
 
 const authBaseUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
 

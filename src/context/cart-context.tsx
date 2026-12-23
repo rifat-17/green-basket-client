@@ -19,6 +19,10 @@ import {
   upsertCartItem,
   writeCartToStorage,
 } from "@/lib/cart-storage";
+import {
+  aggregateGuestCartItems,
+  synchronizeGuestCart,
+} from "@/lib/cart-merge";
 import { normalizeUserRole } from "@/lib/roles";
 import {
   addCartItem,
@@ -80,6 +84,20 @@ function getServerSnapshot(): CartItem[] {
 function emitCartChange(nextItems: CartItem[]): void {
   cachedItems = nextItems;
   writeCartToStorage(nextItems);
+  listeners.forEach((listener) => listener());
+}
+
+function clearGuestCartStorageAfterSync(): void {
+  cachedItems = [];
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(CART_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+
   listeners.forEach((listener) => listener());
 }
 
@@ -191,6 +209,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const customerSessionKeyRef = useRef<string | null>(customerSessionKey);
   const operationIdRef = useRef(0);
   const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const guestCartSyncPromiseRef = useRef<{
+    key: string;
+    promise: Promise<CartResponse>;
+  } | null>(null);
 
   const commitApiState = useCallback((nextState: ApiCartState) => {
     apiCartStateRef.current = nextState;
@@ -209,50 +231,106 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const userId = customerUserId;
+    const sessionKey = customerSessionKey;
+    const syncKey = `${userId}:${sessionKey}`;
     const loadOperationId = operationIdRef.current;
     const controller = new AbortController();
     let isActive = true;
 
-    fetchCart(controller.signal)
-      .then((cart) => {
-        if (
-          !isActive ||
-          customerUserIdRef.current !== customerUserId ||
-          customerSessionKeyRef.current !== customerSessionKey ||
-          operationIdRef.current !== loadOperationId
-        ) {
-          return;
-        }
+    const isCurrent = () =>
+      isActive &&
+      customerUserIdRef.current === userId &&
+      customerSessionKeyRef.current === sessionKey &&
+      operationIdRef.current === loadOperationId;
 
-        commitApiState({
-          userId: customerUserId,
-          sessionKey: customerSessionKey,
-          items: mapApiCartItems(cart),
-          isLoading: false,
-          error: null,
-        });
-      })
-      .catch((error: unknown) => {
-        if (
-          !isActive ||
-          customerUserIdRef.current !== customerUserId ||
-          customerSessionKeyRef.current !== customerSessionKey ||
-          operationIdRef.current !== loadOperationId
-        ) {
-          return;
-        }
+    const commitCart = (cart: CartResponse) => {
+      if (!isCurrent()) {
+        return;
+      }
 
-        commitApiState({
-          userId: customerUserId,
-          sessionKey: customerSessionKey,
-          items: EMPTY_CART,
-          isLoading: false,
-          error: getErrorMessage(
-            error,
-            "Unable to load your cart. Please try again."
-          ),
-        });
+      commitApiState({
+        userId,
+        sessionKey,
+        items: mapApiCartItems(cart),
+        isLoading: false,
+        error: null,
       });
+    };
+
+    const handleCartError = (error: unknown) => {
+      if (!isCurrent()) {
+        return;
+      }
+
+      commitApiState({
+        userId,
+        sessionKey,
+        items: EMPTY_CART,
+        isLoading: false,
+        error: getErrorMessage(
+          error,
+          "Unable to load your cart. Please try again."
+        ),
+      });
+    };
+
+    const existingSync = guestCartSyncPromiseRef.current;
+
+    if (existingSync?.key === syncKey) {
+      existingSync.promise.then(commitCart).catch(handleCartError);
+
+      return () => {
+        isActive = false;
+      };
+    }
+
+    const loadCart = async (): Promise<CartResponse> => {
+      const cart = await fetchCart(controller.signal);
+      const guestItems = aggregateGuestCartItems(readCartFromStorage());
+
+      if (guestItems.length === 0) {
+        return cart;
+      }
+
+      const inFlightSync = guestCartSyncPromiseRef.current;
+
+      if (inFlightSync?.key === syncKey) {
+        return inFlightSync.promise;
+      }
+
+      const syncPromise = synchronizeGuestCart({
+        guestItems,
+        initialCart: cart,
+        fetchCart: (signal) => fetchCart(signal),
+        addCartItem: (input, signal) => addCartItem(input, signal),
+        updateCartItemQuantity: (productId, input, signal) =>
+          updateCartItemQuantity(productId, input, signal),
+        removeCartItem: (productId, signal) =>
+          removeCartItem(productId, signal),
+        onSynced: clearGuestCartStorageAfterSync,
+      }).then((result) => result.cart);
+
+      guestCartSyncPromiseRef.current = {
+        key: syncKey,
+        promise: syncPromise,
+      };
+
+      void syncPromise
+        .finally(() => {
+          if (
+            guestCartSyncPromiseRef.current?.key === syncKey &&
+            guestCartSyncPromiseRef.current.promise === syncPromise
+          ) {
+            guestCartSyncPromiseRef.current = null;
+          }
+        })
+        .catch(() => {});
+
+      return syncPromise;
+    };
+
+    loadCart().then(commitCart).catch(handleCartError);
 
     return () => {
       isActive = false;

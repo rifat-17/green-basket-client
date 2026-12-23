@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenBasket Client
 
-## Getting Started
+Frontend web application for **GreenBasket**, a multi-role online grocery marketplace and delivery platform supporting **Customer**, **Store Manager**, and **Admin** workflows.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Framework:** Next.js 16.5.2 (App Router, Turbopack, React Compiler)
+- **UI & Styling:** React 19, TypeScript, Tailwind CSS v4, shadcn (`@base-ui/react`), `lucide-react`, `motion`, `sonner`
+- **Authentication:** Better Auth (`better-auth`, `@better-auth/mongo-adapter`) with JWT plugin, email/password, and optional Google OAuth
+- **Database (Auth):** MongoDB (`mongodb` driver)
+- **Testing:** Node.js built-in test runner (`node --test`)
+
+## Features
+
+- **Public Storefront:** Home page, `/shop` product catalog with category filtering and pagination, `/shop/[id]` product details, `/login`, and `/register`.
+- **Role-Based Dashboards:**
+  - **Customer (`/dashboard/customer`):** Overview, persistent cart (`/dashboard/customer/cart`), checkout with Stripe or Cash on Delivery (`/dashboard/customer/checkout`, `/success`, `/cancel`), order history and cancellation (`/dashboard/customer/orders`), AI grocery assistant (`/dashboard/customer/assistant`), and profile (`/dashboard/customer/profile`).
+  - **Store Manager (`/dashboard/store-manager`):** Store overview, product management (`/my-store`, `/add-product` with Cloudinary image upload), store order fulfillment (`/orders`), and profile (`/profile`).
+  - **Admin (`/dashboard/admin`):** Platform overview stats, revenue/order charts, recent activity, store management (`/stores`), store manager activation/deactivation (`/store-managers`), transaction history (`/transactions`), and profile (`/profile`).
+
+## Architecture
+
+```text
+src/
+├── app/                  # App Router pages & Better Auth API route (/api/auth/[...all])
+│   ├── dashboard/        # Role-scoped routes: admin/, customer/, store-manager/
+│   ├── login/ & register/
+│   └── shop/             # Catalog & product detail routes
+├── components/           # Feature & layout UI components (admin/, customer/, store-manager/, shop/, cart/, ui/)
+├── context/              # React context providers (cart-context.tsx)
+├── lib/                  # Auth config/guards, MongoDB config, validation, role & navigation helpers
+├── services/             # Typed API client modules communicating with green-basket-server
+└── proxy.ts              # Next.js request proxy/middleware
+tests/                    # Unit & guard tests (*.test.mjs)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup & Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+cp .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure the environment variables in `.env` (never commit `.env`):
 
-## Learn More
+| Variable | Description |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string used by Better Auth |
+| `MONGODB_DB_NAME` | Shared MongoDB database name (defaults to `greenBasket`) |
+| `BETTER_AUTH_URL` | Better Auth base URL (must match backend `BETTER_AUTH_URL`; used as JWT issuer/audience) |
+| `BETTER_AUTH_SECRET` | Better Auth signing secret (server-side only) |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID (optional social login) |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret (optional social login) |
+| `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
+| `NEXT_PUBLIC_API_URL` | GreenBasket Express API base URL (e.g., `http://localhost:5001/api/v1`) |
 
-To learn more about Next.js, take a look at the following resources:
+## Commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Development server (http://localhost:3000)
+npm run dev
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Production build & start
+npm run build
+npm run start
 
-## Deploy on Vercel
+# Type check & lint
+npx tsc --noEmit
+npm run lint
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Run test suite
+npm test
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+- **Local Development:** `http://localhost:3000`
+- **Vercel Project:** Linked via `.vercel/project.json` (`green-basket-client`). Set all required environment variables in the Vercel project settings before deploying.
+- **Repository:** `https://github.com/rifat-17/green-basket-client`

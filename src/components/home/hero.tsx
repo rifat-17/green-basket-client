@@ -119,12 +119,12 @@ export function Hero({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: shouldReduceMotion ? 0.2 : 0.5, ease: "easeOut" }}
-        className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8 lg:py-20"
+        className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
       >
-        <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
           {/* Left column: Editorial copy & controls */}
           <div className="order-2 flex min-w-0 flex-col items-start lg:order-1 lg:col-span-6">
-            <div className="min-h-[13.5rem] w-full overflow-hidden sm:min-h-[16rem] lg:min-h-[19.5rem]">
+            <div className="min-h-[16.5rem] w-full sm:min-h-[18rem] lg:min-h-[19.5rem]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={currentSlide.id}
@@ -137,20 +137,20 @@ export function Hero({
                   }}
                   className="flex flex-col items-start"
                 >
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-lime/25 px-3 py-1 text-[11px] font-semibold tracking-wide text-forest uppercase sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-lime/25 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-forest uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] sm:text-xs">
                     <Sparkles className="size-3.5 shrink-0 text-forest" aria-hidden="true" />
                     {currentSlide.badge}
                   </span>
 
-                  <h1 className="mt-3.5 text-3xl font-bold tracking-tight text-charcoal sm:mt-5 sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+                  <h1 className="mt-4 text-balance text-[2.125rem] leading-[1.08] font-bold tracking-[-0.035em] text-charcoal sm:mt-5 sm:text-5xl lg:text-[3.4rem] xl:text-6xl">
                     {currentSlide.title}
                   </h1>
 
-                  <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg lg:text-xl">
+                  <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg lg:text-xl lg:leading-relaxed">
                     {currentSlide.description}
                   </p>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-4 sm:mt-8">
+                  <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-8">
                     <motion.div
                       whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
@@ -158,10 +158,10 @@ export function Hero({
                     >
                       <Link
                         href={currentSlide.ctaHref}
-                        className="inline-flex h-11 items-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream shadow-md shadow-forest/20 transition-colors duration-200 hover:bg-forest/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-12 sm:gap-2.5 sm:px-7 sm:text-base"
+                        className="group inline-flex h-11 items-center gap-2 rounded-full bg-forest px-6 text-sm font-semibold text-cream shadow-[0_10px_24px_-12px_rgba(23,76,53,0.6)] ring-1 ring-forest/10 transition-all duration-200 hover:bg-forest/95 hover:shadow-[0_14px_28px_-12px_rgba(23,76,53,0.65)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-12 sm:gap-2.5 sm:px-7 sm:text-base"
                       >
                         {currentSlide.ctaLabel}
-                        <ArrowRight className="size-4 sm:size-4.5" aria-hidden="true" />
+                        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 sm:size-4.5" aria-hidden="true" />
                       </Link>
                     </motion.div>
                   </div>
@@ -171,7 +171,7 @@ export function Hero({
 
             {/* Slider controls & pagination */}
             {totalSlides > 1 && (
-              <div className="mt-6 flex w-full items-center justify-between border-t border-border/80 pt-4 sm:mt-10 sm:pt-6">
+              <div className="mt-6 flex w-full items-center justify-between border-t border-forest/10 pt-4 sm:mt-8 sm:pt-5">
                 <div
                   className="flex items-center gap-2.5"
                   role="tablist"
@@ -192,8 +192,8 @@ export function Hero({
                         className={cn(
                           "h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           isActive
-                            ? "w-8 bg-forest"
-                            : "w-2.5 bg-forest/25 hover:bg-forest/45"
+                            ? "w-9 bg-forest shadow-[0_0_0_3px_rgba(23,76,53,0.1)]"
+                            : "w-2.5 bg-forest/20 hover:bg-forest/40"
                         )}
                       />
                     );
@@ -207,7 +207,7 @@ export function Hero({
                     aria-label="Previous slide"
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                    className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-charcoal shadow-xs transition-colors duration-200 hover:border-forest/30 hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-11"
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-forest/10 bg-card text-charcoal shadow-xs ring-1 ring-forest/5 transition-colors duration-200 hover:border-forest/30 hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-11"
                   >
                     <ChevronLeft className="size-5" aria-hidden="true" />
                   </motion.button>
@@ -217,7 +217,7 @@ export function Hero({
                     aria-label="Next slide"
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                    className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-charcoal shadow-xs transition-colors duration-200 hover:border-forest/30 hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-11"
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-forest/10 bg-card text-charcoal shadow-xs ring-1 ring-forest/5 transition-colors duration-200 hover:border-forest/30 hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:size-11"
                   >
                     <ChevronRight className="size-5" aria-hidden="true" />
                   </motion.button>
@@ -227,8 +227,12 @@ export function Hero({
           </div>
 
           {/* Right column: Framed editorial photography */}
-          <div className="order-1 min-w-0 lg:order-2 lg:col-span-6">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xl shadow-forest/10 sm:rounded-3xl lg:aspect-[5/4]">
+          <div className="relative order-1 min-w-0 lg:order-2 lg:col-span-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2.5 rounded-[1.8rem] bg-gradient-to-br from-lime/35 via-cream/0 to-forest/10 sm:-inset-3 sm:rounded-[2.25rem]"
+            />
+            <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[1.5rem] border border-white/60 bg-card shadow-[0_28px_70px_-32px_rgba(23,76,53,0.45)] ring-1 ring-forest/10 sm:aspect-[16/10] sm:rounded-[1.9rem] lg:aspect-[5/4]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={currentSlide.id}
@@ -247,17 +251,17 @@ export function Hero({
                     fill
                     priority={safeIndex === 0}
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal/20 via-transparent to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal/25 via-charcoal/0 to-transparent"
                   />
                 </motion.div>
               </AnimatePresence>
 
               {/* Slide counter pill */}
-              <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-semibold text-forest shadow-sm backdrop-blur-sm sm:bottom-4 sm:left-4 sm:px-3.5 sm:py-1.5 sm:text-xs">
+              <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-bold tracking-wide text-forest tabular-nums shadow-sm ring-1 ring-white/50 backdrop-blur-md sm:bottom-4 sm:left-4 sm:px-3.5 sm:py-1.5 sm:text-xs">
                 0{safeIndex + 1} / 0{totalSlides}
               </div>
             </div>

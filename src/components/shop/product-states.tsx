@@ -8,12 +8,12 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
     <div
       aria-label="Loading products"
       aria-busy="true"
-      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
     >
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+          className="flex flex-col overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-[0_1px_2px_rgba(23,76,53,0.04),0_12px_30px_-24px_rgba(23,76,53,0.28)]"
         >
           <div className="aspect-[4/3] w-full animate-pulse bg-muted" />
           <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -43,7 +43,7 @@ export function ProductEmptyState({
   const isFiltered = selectedCategory !== "All";
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/70 px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-border bg-card/70 px-6 py-16 text-center">
       <div className="flex size-14 items-center justify-center rounded-2xl bg-lime/25 text-forest">
         <PackageOpen className="size-7" aria-hidden="true" />
       </div>
@@ -80,7 +80,7 @@ export function ProductErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-3xl border border-destructive/25 bg-card px-6 py-16 text-center"
+      className="flex flex-col items-center justify-center rounded-[1.5rem] border border-destructive/25 bg-card px-6 py-16 text-center"
     >
       <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <AlertCircle className="size-7" aria-hidden="true" />

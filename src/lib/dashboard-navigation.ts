@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
+  UserCog,
   UserRound,
   Users,
   Warehouse,
@@ -107,6 +108,11 @@ export function getDashboardNavItems(role: UserRole): DashboardNavItem[] {
 
   if (role === "ADMIN") {
     items.push(
+      {
+        label: "Users",
+        href: "/dashboard/admin/users",
+        icon: UserCog,
+      },
       {
         label: "Store Managers",
         href: "/dashboard/admin/store-managers",

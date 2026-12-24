@@ -18,6 +18,12 @@ import {
   ProductGridSkeleton,
 } from "@/components/shop/product-states";
 import { Button } from "@/components/ui/button";
+import {
+  DEFAULT_SHOP_SORT,
+  SHOP_SORT_OPTIONS,
+  isShopSort,
+  parseShopSort,
+} from "@/lib/shop-sort";
 import { fetchActiveCategories } from "@/services/categories";
 import {
   fetchShopCatalog,
@@ -232,13 +238,17 @@ function ShopCatalogFallback() {
             <div className="h-4 w-28 animate-pulse rounded-full bg-muted" />
             <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
           </div>
-          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             <div className="space-y-2">
               <div className="h-3 w-14 animate-pulse rounded-full bg-muted" />
               <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
             </div>
             <div className="space-y-2">
               <div className="h-3 w-20 animate-pulse rounded-full bg-muted" />
+              <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 w-14 animate-pulse rounded-full bg-muted" />
               <div className="h-11 w-full animate-pulse rounded-full bg-muted" />
             </div>
             <div className="sm:col-span-2 lg:col-span-1">
@@ -313,6 +323,11 @@ function ShopCatalogContent() {
   const urlStoreId = useMemo(
     () =>
       new URLSearchParams(searchParamsString).get("storeId")?.trim() ?? "",
+    [searchParamsString]
+  );
+
+  const urlSort = useMemo(
+    () => parseShopSort(new URLSearchParams(searchParamsString).get("sort")),
     [searchParamsString]
   );
 
@@ -467,6 +482,35 @@ function ShopCatalogContent() {
       }
 
       // Changing availability starts a new result set from the first page.
+      nextParams.delete("page");
+
+      const nextQuery = nextParams.toString();
+      if (nextQuery === searchParamsString) {
+        return;
+      }
+
+      router.push(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParamsString]
+  );
+
+  const handleSortChange = useCallback(
+    (sortValue: string) => {
+      if (!isShopSort(sortValue)) {
+        return;
+      }
+
+      const nextParams = new URLSearchParams(searchParamsString);
+
+      if (sortValue === DEFAULT_SHOP_SORT) {
+        nextParams.delete("sort");
+      } else {
+        nextParams.set("sort", sortValue);
+      }
+
+      // Changing the sort order starts a new result set from the first page.
       nextParams.delete("page");
 
       const nextQuery = nextParams.toString();
@@ -723,6 +767,7 @@ function ShopCatalogContent() {
       const maxPrice = parsedMaxPrice.value;
       const storeId = params.get("storeId")?.trim() || undefined;
       const availability = parseAvailability(params.get("availability"));
+      const sort = parseShopSort(params.get("sort"));
       const page = parsePage(params.get("page"));
 
       try {
@@ -764,6 +809,7 @@ function ShopCatalogContent() {
             storeId,
             categoryId: matchedCategory?.id,
             availability,
+            sort,
             page,
             limit: CATALOG_PAGE_LIMIT,
             signal: controller.signal,
@@ -825,7 +871,7 @@ function ShopCatalogContent() {
             </div>
           </div>
 
-          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             <div className="space-y-2">
               <label
                 htmlFor="shop-store"
@@ -898,6 +944,34 @@ function ShopCatalogContent() {
                   <option value="">All</option>
                   <option value="true">In Stock</option>
                   <option value="false">Out of Stock</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-forest"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="shop-sort"
+                className="block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+              >
+                Sort by
+              </label>
+              <div className="relative w-full">
+                <select
+                  id="shop-sort"
+                  name="sort"
+                  value={urlSort}
+                  onChange={(event) => handleSortChange(event.target.value)}
+                  className="h-11 w-full appearance-none rounded-full border border-forest/15 bg-card pr-10 pl-4 text-sm text-charcoal shadow-xs transition-colors hover:border-forest/25 focus:border-forest focus:outline-none focus:ring-3 focus:ring-forest/15"
+                >
+                  {SHOP_SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
                 <ChevronDown
                   className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-forest"

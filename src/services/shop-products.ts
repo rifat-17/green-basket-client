@@ -1,3 +1,7 @@
+import {
+  DEFAULT_SHOP_SORT,
+  type ShopSort,
+} from "@/lib/shop-sort";
 import { isValidImageSrc, type Product } from "@/types/product";
 
 const FALLBACK_API_URL = "http://localhost:5001";
@@ -192,6 +196,7 @@ export interface FetchShopCatalogParams {
   storeId?: string;
   categoryId?: string;
   availability?: boolean;
+  sort?: ShopSort;
   page?: number;
   limit?: number;
   signal?: AbortSignal;
@@ -204,6 +209,7 @@ function buildShopCatalogQuery({
   storeId,
   categoryId,
   availability,
+  sort = DEFAULT_SHOP_SORT,
   page = DEFAULT_CATALOG_PAGE,
   limit = DEFAULT_CATALOG_LIMIT,
 }: Omit<FetchShopCatalogParams, "signal">): URLSearchParams {
@@ -211,6 +217,7 @@ function buildShopCatalogQuery({
 
   query.set("page", String(page));
   query.set("limit", String(limit));
+  query.set("sort", sort);
 
   const trimmedSearch = search?.trim();
   if (trimmedSearch) {

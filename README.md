@@ -12,11 +12,11 @@ Frontend web application for **GreenBasket**, a multi-role online grocery market
 
 ## Features
 
-- **Public Storefront:** Home page, `/shop` product catalog with category filtering and pagination, `/shop/[id]` product details, `/login`, and `/register`.
+- **Public Storefront:** Home page, `/shop` product catalog with search, category/store/availability/price filters, URL-persisted sorting (`newest`, `oldest`, `price-low-to-high`, `price-high-to-low`), and pagination, `/shop/[id]` product details, `/login`, and `/register`.
 - **Role-Based Dashboards:**
   - **Customer (`/dashboard/customer`):** Overview, persistent cart (`/dashboard/customer/cart`), checkout with Stripe or Cash on Delivery (`/dashboard/customer/checkout`, `/success`, `/cancel`), order history and cancellation (`/dashboard/customer/orders`), AI grocery assistant (`/dashboard/customer/assistant`), and profile (`/dashboard/customer/profile`).
   - **Store Manager (`/dashboard/store-manager`):** Store overview, product management (`/my-store`, `/add-product` with Cloudinary image upload), store order fulfillment (`/orders`), and profile (`/profile`).
-  - **Admin (`/dashboard/admin`):** Platform overview stats, revenue/order charts, recent activity, store management (`/stores`), store manager activation/deactivation (`/store-managers`), transaction history (`/transactions`), and profile (`/profile`).
+  - **Admin (`/dashboard/admin`):** Platform overview stats, revenue/order charts, recent activity, store management (`/stores`), store manager activation/deactivation (`/store-managers`), user management (`/users` with paginated accounts, role changes, and block/unblock actions), transaction history (`/transactions`), and profile (`/profile`).
 
 ## Architecture
 
@@ -28,7 +28,7 @@ src/
 │   └── shop/             # Catalog & product detail routes
 ├── components/           # Feature & layout UI components (admin/, customer/, store-manager/, shop/, cart/, ui/)
 ├── context/              # React context providers (cart-context.tsx)
-├── lib/                  # Auth config/guards, MongoDB config, validation, role & navigation helpers
+├── lib/                  # Auth config/guards, MongoDB config, validation, role & navigation helpers, shop sorting
 ├── services/             # Typed API client modules communicating with green-basket-server
 └── proxy.ts              # Next.js request proxy/middleware
 tests/                    # Unit & guard tests (*.test.mjs)
